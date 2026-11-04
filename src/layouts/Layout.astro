@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import { seo } from '../data/site';
-import ScrollToTop from '../components/ScrollToTop.astro';
 
 interface Props {
 	title?: string;
@@ -48,7 +47,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 	</head>
 	<body class="bg-neutral-50 font-sans text-neutral-900 antialiased transition-colors">
 		<slot />
-		<ScrollToTop />
 		<pmess-chat></pmess-chat>
 	</body>
 </html>

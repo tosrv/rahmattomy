@@ -44,3 +44,13 @@
   --color-neutral-900: oklch(98.5% 0 0);
   --color-neutral-950: oklch(100% 0 0);
 }
+
+/* Chat widget: match the site's neutral palette (its launcher icon is always white) */
+pmess-chat {
+  --pm-color: oklch(20.5% 0 0);
+  font-family: var(--font-sans);
+}
+
+.dark pmess-chat {
+  --pm-color: oklch(37.1% 0 0);
+}
