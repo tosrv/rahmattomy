@@ -46,11 +46,11 @@
 }
 
 /* Chat widget: match the site's neutral palette (its launcher icon is always white) */
-pmess-chat {
+natter-chat {
   --pm-color: oklch(20.5% 0 0);
   font-family: var(--font-sans);
 }
 
-.dark pmess-chat {
+.dark natter-chat {
   --pm-color: oklch(37.1% 0 0);
 }
