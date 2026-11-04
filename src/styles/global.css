@@ -47,10 +47,10 @@
 
 /* Chat widget: match the site's neutral palette (its launcher icon is always white) */
 natter-chat {
-  --pm-color: oklch(20.5% 0 0);
+  --pm-color: oklch(27.8% 0.033 256.848);
   font-family: var(--font-sans);
 }
 
 .dark natter-chat {
-  --pm-color: oklch(37.1% 0 0);
+  --pm-color: oklch(21% 0.034 264.665);
 }
