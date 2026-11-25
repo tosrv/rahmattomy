@@ -33,7 +33,7 @@ export const navLinks: Link[] = [
 	{ label: 'Contact', href: '/#contact' },
 ];
 
-export const hireCta: Link = { label: 'Hire me', href: '/hire' };
+export const hireCta: Link = { label: 'Hire me', href: '/hire/' };
 
 export const hero = {
 	availability: 'Available for projects',
@@ -42,7 +42,6 @@ export const hero = {
 	tagline:
 		'I build fast, reliable web applications — from clean interfaces to solid backends.',
 	primaryCta: { label: 'View Projects', href: '#projects' },
-	secondaryCta: { label: 'Download CV', href: '/resume/Rahmat%20Tomy%20-%20Full%20Stack%20Developer.pdf' },
 };
 
 export const projectsSection = {
@@ -52,6 +51,7 @@ export const projectsSection = {
 export const workSection = {
 	title: 'Work Experience',
 	currentLabel: 'Current',
+	cv: { label: 'Download full CV', href: '/resume/Rahmat%20Tomy%20-%20Full%20Stack%20Developer.pdf' },
 };
 
 export const about = {

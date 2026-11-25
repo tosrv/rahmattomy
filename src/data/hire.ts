@@ -9,10 +9,10 @@ export const hire = {
 	seo: {
 		title: 'Hire Rahmat Tomy — Fast Company Websites',
 		description:
-			'Fast, modern company websites for small businesses, built by a full stack developer in Jakarta. Live in 7 days.',
+			'Fast, modern company websites for small businesses, built by a full stack developer in Jakarta. Live in as little as 7 days.',
 	},
 	hero: {
-		title: 'Fast, modern company websites — live in 7 days.',
+		title: 'Fast, modern company websites — live in as little as 7 days.',
 		subtitle:
 			'I design and build clean, lightning-fast websites that make your business look credible and help customers reach you.',
 		cta: 'Get a quote',
@@ -37,7 +37,7 @@ export const hire = {
 		text: "I'm based in Jakarta (UTC+7) and work async-friendly: clear written updates, and progress made while you sleep. You wake up to something new to review.",
 	},
 	samplesTitle: 'Recent work',
-	faqTitle: 'Questions',
+	faqTitle: 'Common questions',
 	faq: [
 		{
 			q: 'How much does a website cost?',
@@ -47,7 +47,7 @@ export const hire = {
 		{ q: 'Can I ask for changes?', a: 'Yes. Revisions are part of the process, and we refine the design together before launch.' },
 		{
 			q: 'What about hosting and the domain?',
-			a: 'I can deploy to your existing domain or help you set one up. Static sites can usually be hosted for free or very cheaply.',
+			a: 'I can deploy to your existing domain or help you set one up. Static sites can usually be hosted at little or no cost.',
 		},
 		{ q: 'How does payment work?', a: 'Typically a deposit to start and the rest at launch. Details are in the quote.' },
 	],
