@@ -6,7 +6,8 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 
 ## Features
 
-- Single-page layout: Hero → Projects → Work → About → Contact
+- Homepage: Hero → Projects → Work → About → Contact
+- `/hire` page for client projects: services, process, FAQ, and a "Get a quote" email CTA
 - Dark mode toggle that follows the system preference and remembers the visitor's choice
 - Responsive navbar with an animated burger menu on mobile
 - Live local clock (WIB / UTC+7) in the hero
@@ -29,15 +30,17 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 │   ├── projects/           # Project preview GIFs
 │   └── resume/             # Resume PDF
 ├── src/
-│   ├── components/         # Navbar, Hero, Projects, Work, About, Contact, Footer, ScrollToTop
+│   ├── components/         # Navbar, Hero, Projects, ProjectCard, Work, About, Contact, Footer, ScrollToTop
 │   ├── data/
 │   │   ├── site.ts         # Profile, SEO, nav, socials, section text
 │   │   ├── experience.ts   # Work experience entries
+│   │   ├── hire.ts         # /hire page copy (set bookingUrl to show a booking button)
 │   │   └── projects.ts     # Project cards
 │   ├── layouts/
 │   │   └── Layout.astro    # <head>, SEO tags, theme init, scroll-to-top
 │   ├── pages/
-│   │   └── index.astro     # Homepage
+│   │   ├── index.astro     # Homepage
+│   │   └── hire.astro      # Hire page
 │   └── styles/
 │       └── global.css      # Tailwind, fonts, dark mode palette
 ├── astro.config.mjs
@@ -71,6 +74,7 @@ All content lives in `src/data/` — components only handle layout.
 - **Profile, SEO, nav, socials, Hero, About, Contact, Footer, section titles** — edit `src/data/site.ts`
 - **Projects** — edit `src/data/projects.ts`
 - **Work experience** — edit `src/data/experience.ts`
+- **Hire page** — edit `src/data/hire.ts`
 - **Site URL** (used for the sitemap and canonical links) — set `site` in `astro.config.mjs`
 
 ## Deployment
