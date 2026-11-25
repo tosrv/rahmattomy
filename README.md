@@ -13,22 +13,29 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 - Content kept in plain TypeScript data files for easy editing
 - SEO basics: meta/Open Graph tags, canonical URL, and an auto-generated sitemap
 - Self-hosted [Satoshi](https://www.fontshare.com/fonts/satoshi) font
+- Floating scroll-to-top button that appears after scrolling down
+- Static output, deployed automatically to GitHub Pages
 
 ## Project Structure
 
 ```text
 /
+├── .github/workflows/
+│   └── deploy.yml          # Build & deploy to GitHub Pages
 ├── public/
+│   ├── CNAME               # Custom domain for GitHub Pages
 │   ├── favicon.svg
-│   └── fonts/              # Satoshi .woff2 files
+│   ├── fonts/              # Satoshi .woff2 files
+│   ├── projects/           # Project preview GIFs
+│   └── resume/             # Resume PDF
 ├── src/
-│   ├── components/         # Navbar, Hero, Projects, Work, About, Contact, Footer
+│   ├── components/         # Navbar, Hero, Projects, Work, About, Contact, Footer, ScrollToTop
 │   ├── data/
 │   │   ├── site.ts         # Profile, SEO, nav, socials, section text
 │   │   ├── experience.ts   # Work experience entries
 │   │   └── projects.ts     # Project cards
 │   ├── layouts/
-│   │   └── Layout.astro    # <head>, SEO tags, theme init script
+│   │   └── Layout.astro    # <head>, SEO tags, theme init, scroll-to-top
 │   ├── pages/
 │   │   └── index.astro     # Homepage
 │   └── styles/
@@ -65,6 +72,20 @@ All content lives in `src/data/` — components only handle layout.
 - **Projects** — edit `src/data/projects.ts`
 - **Work experience** — edit `src/data/experience.ts`
 - **Site URL** (used for the sitemap and canonical links) — set `site` in `astro.config.mjs`
+
+## Deployment
+
+The site is hosted on **GitHub Pages** at [rahmattomy.com](https://rahmattomy.com).
+
+Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site with [`withastro/action`](https://github.com/withastro/action) and publishes `dist/` with `actions/deploy-pages`. It can also be triggered manually from the Actions tab.
+
+One-time setup:
+
+1. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Point the domain's DNS at GitHub Pages: `A` records for `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (optionally a `CNAME` for `www` → `tosrv.github.io`).
+3. Once the domain resolves, enable **Enforce HTTPS**.
+
+The custom domain is set by `public/CNAME`. Since the site is served from the domain root, no `base` option is needed in `astro.config.mjs`.
 
 ## Dark Mode
 

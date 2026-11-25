@@ -8,6 +8,10 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Deployment
+
+The site is static and deploys to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`. There is no Docker or server setup. Keep `public/CNAME` (custom domain `rahmattomy.com`) and don't add a `base` to `astro.config.mjs`. Run `npm run build` to verify changes before pushing.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
