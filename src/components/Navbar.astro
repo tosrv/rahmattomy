@@ -1,5 +1,5 @@
 ---
-import { navLinks as links, profile } from '../data/site';
+import { hireCta, navLinks as links, profile } from '../data/site';
 ---
 
 <header class="sticky top-0 z-50 bg-neutral-50/80 backdrop-blur">
@@ -15,6 +15,9 @@ import { navLinks as links, profile } from '../data/site';
 					</li>
 				))}
 			</ul>
+			<a href={hireCta.href} class="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700">
+				{hireCta.label}
+			</a>
 			<button
 				id="theme-toggle"
 				type="button"

@@ -27,17 +27,20 @@ export const socials: Link[] = [
 ];
 
 export const navLinks: Link[] = [
-	{ label: 'Projects', href: '#projects' },
-	{ label: 'Work', href: '#work' },
-	{ label: 'About', href: '#about' },
-	{ label: 'Contact', href: '#contact' },
+	{ label: 'Projects', href: '/#projects' },
+	{ label: 'Work', href: '/#work' },
+	{ label: 'About', href: '/#about' },
+	{ label: 'Contact', href: '/#contact' },
 ];
 
+export const hireCta: Link = { label: 'Hire me', href: '/hire' };
+
 export const hero = {
+	availability: 'Available for projects',
 	greeting: 'Hi, I am',
-	stack: ['Express.js', 'React.js', 'Next.js', 'PostgreSQL'],
+	stack: ['Express.js', 'React.js', 'Next.js', 'Go', 'PostgreSQL'],
 	tagline:
-		'Focused on building clean, practical web applications with modern frontend and backend technologies while continuously learning and growing.',
+		'I build fast, reliable web applications — from clean interfaces to solid backends.',
 	primaryCta: { label: 'View Projects', href: '#projects' },
 	secondaryCta: { label: 'Download CV', href: '/resume/Rahmat%20Tomy%20-%20Full%20Stack%20Developer.pdf' },
 };
@@ -54,10 +57,10 @@ export const workSection = {
 export const about = {
 	title: 'About',
 	paragraphs: [
-		"I'm a developer who enjoys understanding how things work and turning ideas into useful software. From frontend interfaces to backend services, ",
-		'I focus on building web applications that are practical, reliable, and easy to maintain while continuously improving my engineering skills.',
+		"I'm a developer who enjoys understanding how things work and turning ideas into useful software.",
+		'From frontend interfaces to backend services, I build web applications that are practical, reliable, and easy to maintain.',
 	],
-	skills: ['JavaScript', 'Git', 'Linux', 'Node.js', 'React.js'],
+	skills: ['JavaScript', 'TypeScript', 'Go', 'Node.js', 'React.js', 'Git', 'Linux'],
 };
 
 export const contact = {

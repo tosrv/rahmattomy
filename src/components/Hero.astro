@@ -1,9 +1,13 @@
 ---
-import { hero, profile, socials } from '../data/site';
+import { hero, hireCta, profile } from '../data/site';
 ---
 
 <section id="hero" class="mx-auto flex max-w-6xl flex-col items-center px-6 pt-20 pb-28 text-center md:pt-32">
 	<div class="flex flex-col items-center">
+		<a href={hireCta.href} class="mb-6 inline-flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:text-neutral-900">
+			<span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+			{hero.availability} →
+		</a>
 		<p class="text-lg text-neutral-500">{hero.greeting}</p>
 		<h1 class="mt-1 text-5xl leading-[1.05] font-bold tracking-tight md:text-7xl">
 			{profile.name}
@@ -15,8 +19,8 @@ import { hero, profile, socials } from '../data/site';
 			<span class="text-neutral-600">{hero.stack.join(' · ')}</span>
 		</p>
 
-		<p class="mt-6 max-w-xl text-neutral-600 italic">
-			“{hero.tagline}”
+		<p class="mt-6 max-w-xl text-lg text-neutral-600">
+			{hero.tagline}
 		</p>
 
 		<p class="mt-6 flex flex-wrap items-center justify-center gap-x-2 text-sm text-neutral-500">
@@ -38,15 +42,6 @@ import { hero, profile, socials } from '../data/site';
 			</a>
 		</div>
 
-		<ul class="mt-8 flex justify-center gap-6 text-sm font-medium">
-			{socials.map((s) => (
-				<li>
-					<a href={s.href} target="_blank" rel="noopener noreferrer" class="text-neutral-500 underline-offset-4 transition hover:text-neutral-900 hover:underline">
-						{s.label}
-					</a>
-				</li>
-			))}
-		</ul>
 	</div>
 </section>
 

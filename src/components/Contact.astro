@@ -1,5 +1,5 @@
 ---
-import { contact, profile } from '../data/site';
+import { contact, hireCta, profile } from '../data/site';
 ---
 
 <section id="contact" class="scroll-mt-20 border-t border-neutral-200">
@@ -14,5 +14,10 @@ import { contact, profile } from '../data/site';
 		>
 			{profile.email}
 		</a>
+		<p class="mt-6 text-sm">
+			<a href={hireCta.href} class="text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline">
+				Hiring for a project? See how I work →
+			</a>
+		</p>
 	</div>
 </section>
