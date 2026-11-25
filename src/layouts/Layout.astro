@@ -6,13 +6,16 @@ import ScrollToTop from '../components/ScrollToTop.astro';
 interface Props {
 	title?: string;
 	description?: string;
+	image?: string;
 }
 
 const {
 	title = seo.title,
 	description = seo.description,
+	image = '/og.png',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
 ---
 
 <!doctype html>
@@ -44,6 +47,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
+		<meta property="og:site_name" content="Rahmat Tomy" />
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 	<body class="bg-neutral-50 font-sans text-neutral-900 antialiased transition-colors">
 		<slot />

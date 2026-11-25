@@ -7,7 +7,7 @@ export interface Link {
 
 export const seo = {
 	title: 'Rahmat Tomy',
-	description: 'Portfolio of Rahmat Tomy.',
+	description: 'Rahmat Tomy — full stack developer in Jakarta building fast, reliable web applications.',
 };
 
 export const profile = {
