@@ -15,7 +15,7 @@ export const hire = {
 		title: 'Fast, modern company websites. Live in as little as 7 days.',
 		subtitle:
 			'I design and build clean, lightning-fast websites that make your business look credible and help customers reach you.',
-		cta: 'Get a quote',
+		cta: 'Start a project',
 	},
 	benefitsTitle: 'What you get',
 	benefits: [

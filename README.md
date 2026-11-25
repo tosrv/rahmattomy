@@ -7,7 +7,7 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 ## Features
 
 - Homepage: Hero → Projects → Work → About → Contact
-- `/hire` page for client projects: services, process, FAQ, and a "Get a quote" email CTA
+- `/hire` page for client projects: services, process, FAQ, and a "Start a project" email CTA
 - Dark mode toggle that follows the system preference and remembers the visitor's choice
 - Responsive navbar with an animated burger menu on mobile
 - Live local clock (WIB / UTC+7) in the hero
