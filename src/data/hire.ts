@@ -7,12 +7,12 @@ export interface Item {
 
 export const hire = {
 	seo: {
-		title: 'Hire Rahmat Tomy — Fast Company Websites',
+		title: 'Hire Rahmat Tomy | Fast Company Websites',
 		description:
 			'Fast, modern company websites for small businesses, built by a full stack developer in Jakarta. Live in as little as 7 days.',
 	},
 	hero: {
-		title: 'Fast, modern company websites — live in as little as 7 days.',
+		title: 'Fast, modern company websites. Live in as little as 7 days.',
 		subtitle:
 			'I design and build clean, lightning-fast websites that make your business look credible and help customers reach you.',
 		cta: 'Get a quote',
@@ -22,7 +22,7 @@ export const hire = {
 		{ title: 'Looks great on every device', text: 'Responsive layouts tested on phones, tablets, and desktops.' },
 		{ title: 'Loads in a blink', text: 'Static, optimized pages that score near-perfect on Lighthouse.' },
 		{ title: 'Found on Google', text: 'SEO basics included: meta tags, sitemap, and social previews.' },
-		{ title: 'Designed for you', text: 'A custom design built around your brand — no generic templates.' },
+		{ title: 'Designed for you', text: 'A custom design built around your brand, not a generic template.' },
 		{ title: 'On your own domain', text: 'I deploy it to your domain with HTTPS, ready to share.' },
 	] as Item[],
 	stepsTitle: 'How it works',
@@ -41,7 +41,7 @@ export const hire = {
 	faq: [
 		{
 			q: 'How much does a website cost?',
-			a: 'It depends on the number of pages, how ready your content is, and any extra features. After a short brief, I send you a clear fixed quote — no surprises.',
+			a: 'It depends on the number of pages, how ready your content is, and any extra features. After a short brief, I send you a clear, fixed quote with no surprises.',
 		},
 		{ q: 'How long does it take?', a: 'Most company websites go live within 7 days once I have your content.' },
 		{ q: 'Can I ask for changes?', a: 'Yes. Revisions are part of the process, and we refine the design together before launch.' },

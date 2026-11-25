@@ -7,7 +7,7 @@ export interface Link {
 
 export const seo = {
 	title: 'Rahmat Tomy',
-	description: 'Rahmat Tomy — full stack developer in Jakarta building fast, reliable web applications.',
+	description: 'Rahmat Tomy is a full stack developer in Jakarta building fast, reliable web applications.',
 };
 
 export const profile = {
@@ -40,7 +40,7 @@ export const hero = {
 	greeting: 'Hi, I am',
 	stack: ['Express.js', 'React.js', 'Next.js', 'Go', 'PostgreSQL'],
 	tagline:
-		'I build fast, reliable web applications — from clean interfaces to solid backends.',
+		'I build fast, reliable web applications, from clean interfaces to solid backends.',
 	primaryCta: { label: 'View Projects', href: '#projects' },
 };
 
