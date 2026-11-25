@@ -36,12 +36,12 @@ export const navLinks: Link[] = [
 export const hireCta: Link = { label: 'Hire me', href: '/hire/' };
 
 export const hero = {
-	availability: 'Available for projects',
 	greeting: 'Hi, I am',
 	stack: ['Express.js', 'React.js', 'Next.js', 'Go', 'PostgreSQL'],
 	tagline:
 		'I build fast, reliable web applications, from clean interfaces to solid backends.',
 	primaryCta: { label: 'View Projects', href: '#projects' },
+	secondaryCta: 'Work with me',
 };
 
 export const projectsSection = {

@@ -4,10 +4,6 @@ import { hero, hireCta, profile } from '../data/site';
 
 <section id="hero" class="mx-auto flex max-w-6xl flex-col items-center px-6 pt-20 pb-28 text-center md:pt-32">
 	<div class="flex flex-col items-center">
-		<a href={hireCta.href} class="mb-6 inline-flex items-center gap-2 rounded-full border border-neutral-200 px-3 py-1 text-sm font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:text-neutral-900">
-			<span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-			{hero.availability} <span aria-hidden="true">→</span>
-		</a>
 		<p class="text-lg text-neutral-500">{hero.greeting}</p>
 		<h1 class="mt-1 text-5xl leading-[1.05] font-bold tracking-tight md:text-7xl">
 			{profile.name}
@@ -34,6 +30,10 @@ import { hero, hireCta, profile } from '../data/site';
 		<div class="mt-10 flex flex-wrap justify-center gap-4">
 			<a href={hero.primaryCta.href} class="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700">
 				{hero.primaryCta.label}
+			</a>
+			<a href={hireCta.href} class="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 text-sm font-medium transition-colors hover:border-neutral-900">
+				<span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+				{hero.secondaryCta}
 			</a>
 		</div>
 	</div>
