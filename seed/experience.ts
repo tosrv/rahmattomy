@@ -1,6 +1,6 @@
-import type { Experience } from './types';
+import type { SeedExperience } from './types.ts';
 
-export const experience: Experience[] = [
+export const experience: SeedExperience[] = [
 	{
 		company: 'PT Pionir Cipta Mulia',
 		role: 'Full Stack Developer',

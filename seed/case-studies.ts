@@ -1,8 +1,8 @@
-import type { CaseStudy } from './types';
+import type { SeedCaseStudy } from './types.ts';
 
 // Drafted from each project's source code and README. Sections that need the
 // owner's own account (problem, results, lessons) are left out until written.
-export const caseStudies: CaseStudy[] = [
+export const caseStudies: SeedCaseStudy[] = [
 	{
 		slug: 'u-short',
 		projectSlug: 'u-short',

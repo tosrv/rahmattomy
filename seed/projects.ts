@@ -1,6 +1,6 @@
-import type { Project } from './types';
+import type { SeedProject } from './types.ts';
 
-export const projects: Project[] = [
+export const projects: SeedProject[] = [
 	{
 		slug: 'u-short',
 		title: 'U-Short',

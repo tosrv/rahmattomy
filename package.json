@@ -16,7 +16,10 @@
     "dev:cms": "vite --config cms/vite.config.ts",
     "deploy:staging": "npm test && npm run check && npm run build && npm run check:site && wrangler deploy",
     "check:site": "node scripts/check-site.mjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local --config wrangler.jsonc",
+    "db:seed": "node seed/build-seed.ts .wrangler/seed.sql && wrangler d1 execute DB --local --yes --config wrangler.jsonc --file .wrangler/seed.sql",
+    "db:reset": "node -e \"fs.rmSync('.wrangler/state/v3/d1',{recursive:true,force:true})\" && npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",

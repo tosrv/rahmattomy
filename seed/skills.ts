@@ -1,4 +1,4 @@
-import type { SkillGroup } from './types';
+import type { SkillGroup } from '../src/data/types.ts';
 
 export const skillGroups: SkillGroup[] = [
 	{ category: 'Languages', skills: ['JavaScript', 'TypeScript', 'Go'] },
