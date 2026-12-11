@@ -91,6 +91,23 @@ One-time setup:
 
 The custom domain is set by `public/CNAME`. Since the site is served from the domain root, no `base` option is needed in `astro.config.mjs`.
 
+## Cloudflare version (in progress)
+
+The `cloudflare-cms` branch runs the site, API, and CMS on one Cloudflare Worker. It deploys manually to staging and does not affect the live site.
+
+On Windows, work inside WSL. Smart App Control blocks tools this branch needs. Requires **Node.js 22.23.4+**.
+
+| Command                  | Action                                                        |
+| :----------------------- | :------------------------------------------------------------ |
+| `npm run dev`            | Start the site and API at `http://localhost:4321`             |
+| `npm run dev:cms`        | Start the CMS at `http://localhost:5173/admin/` (also needs `npm run dev`) |
+| `npm test`               | Run tests                                                     |
+| `npm run check`          | Generate Cloudflare types and check TypeScript                |
+| `npm run build`          | Build the site and CMS to `dist/`                             |
+| `npm run deploy:staging` | Test, build, and deploy to staging                            |
+
+Run `npm run check` once after installing: it generates types the editor needs.
+
 ## Dark Mode
 
 Dark mode is class-based (`.dark` on `<html>`). In `src/styles/global.css` the `neutral-*` and `white` colors are flipped under `.dark`, so components using those colors adapt automatically. For any other color, add a `dark:` variant.

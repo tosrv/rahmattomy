@@ -13,7 +13,8 @@
     "types": "wrangler types",
     "check": "wrangler types && astro check",
     "test": "vitest run",
-    "dev:cms": "vite --config cms/vite.config.ts"
+    "dev:cms": "vite --config cms/vite.config.ts",
+    "deploy:staging": "npm test && npm run check && npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.11",
