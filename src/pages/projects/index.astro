@@ -7,7 +7,7 @@ import Page from '../../layouts/Page.astro';
 import { content } from '../../server/services/content';
 
 const projects = await content.getProjects();
-const intro = 'Web applications I have designed, built, and shipped.';
+const intro = 'Web applications I have built.';
 ---
 
 <Page title="Projects" description={intro}>

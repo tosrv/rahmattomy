@@ -7,6 +7,7 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 ## Features
 
 - Homepage: Hero → Projects → Work → About → Contact
+- Pages for projects, case studies, experience, skills, blog, about, and contact
 - `/hire` page for client projects: services, process, FAQ, and a "Start a project" email CTA
 - Dark mode toggle that follows the system preference and remembers the visitor's choice
 - Responsive navbar with an animated burger menu on mobile
@@ -27,20 +28,24 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 │   ├── CNAME               # Custom domain for GitHub Pages
 │   ├── favicon.svg
 │   ├── fonts/              # Satoshi .woff2 files
-│   ├── projects/           # Project preview GIFs
+│   ├── projects/           # Project images (WebP): a still and an animated preview
 │   └── resume/             # Resume PDF
 ├── src/
-│   ├── components/         # Navbar, Hero, Projects, ProjectCard, Work, About, Contact, Footer, ScrollToTop
+│   ├── components/         # Page sections and shared pieces
 │   ├── data/
 │   │   ├── site.ts         # Profile, SEO, nav, socials, section text
 │   │   ├── experience.ts   # Work experience entries
 │   │   ├── hire.ts         # /hire page copy (set bookingUrl to show a booking button)
-│   │   └── projects.ts     # Project cards
+│   │   ├── projects.ts     # Projects
+│   │   ├── case-studies.ts # Case studies (Markdown sections)
+│   │   ├── posts.ts        # Blog posts (Markdown)
+│   │   └── skills.ts       # Skill groups
 │   ├── layouts/
-│   │   └── Layout.astro    # <head>, SEO tags, theme init, scroll-to-top
-│   ├── pages/
-│   │   ├── index.astro     # Homepage
-│   │   └── hire.astro      # Hire page
+│   │   ├── Layout.astro    # <head>, SEO tags, theme init, scroll-to-top
+│   │   └── Page.astro      # Standard inner page: navbar, main, footer
+│   ├── lib/                # Markdown and date helpers
+│   ├── pages/              # Routes
+│   ├── server/             # API and content access
 │   └── styles/
 │       └── global.css      # Tailwind, fonts, dark mode palette
 ├── astro.config.mjs
@@ -49,7 +54,7 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 
 ## Getting Started
 
-Requires **Node.js 22.12+**.
+Requires **Node.js 22.23.4+**.
 
 ```sh
 npm install
@@ -74,6 +79,9 @@ All content lives in `src/data/` — components only handle layout.
 - **Profile, SEO, nav, socials, Hero, About, Contact, Footer, section titles** — edit `src/data/site.ts`
 - **Projects** — edit `src/data/projects.ts`
 - **Work experience** — edit `src/data/experience.ts`
+- **Skills page** — edit `src/data/skills.ts`
+- **Case studies** — edit `src/data/case-studies.ts`. Empty sections are hidden.
+- **Blog** — edit `src/data/posts.ts`. Use `status: 'draft'` to hide a post.
 - **Hire page** — edit `src/data/hire.ts`
 - **Site URL** (used for the sitemap and canonical links) — set `site` in `astro.config.mjs`
 
@@ -102,6 +110,7 @@ On Windows, work inside WSL. Smart App Control blocks tools this branch needs. R
 | `npm run dev`            | Start the site and API at `http://localhost:4321`             |
 | `npm run dev:cms`        | Start the CMS at `http://localhost:5173/admin/` (also needs `npm run dev`) |
 | `npm test`               | Run tests                                                     |
+| `npm run check:site`     | Check the built site for broken links and missing basics      |
 | `npm run check`          | Generate Cloudflare types and check TypeScript                |
 | `npm run build`          | Build the site and CMS to `dist/`                             |
 | `npm run deploy:staging` | Test, build, and deploy to staging                            |

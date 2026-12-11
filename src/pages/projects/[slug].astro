@@ -34,10 +34,7 @@ const caseStudy = await content.getCaseStudyForProject(project.slug);
 			</p>
 		)}
 		{project.image && (
-			<picture>
-				{project.preview && <source media="(prefers-reduced-motion: reduce)" srcset={project.image} />}
-				<img src={project.preview ?? project.image} alt={`${project.title} in use`} class="mt-12 aspect-video w-full rounded-2xl border border-neutral-200 bg-neutral-100 object-cover" />
-			</picture>
+			<img id="preview" src={project.image} data-animated={project.preview} alt={`${project.title} in use`} class="mt-12 aspect-video w-full rounded-2xl border border-neutral-200 bg-neutral-100 object-cover" />
 		)}
 		<dl class="mt-12 grid gap-8 border-t border-neutral-200 pt-8 sm:grid-cols-[auto_auto_1fr] sm:gap-16">
 			<div>
@@ -78,3 +75,22 @@ const caseStudy = await content.getCaseStudyForProject(project.slug);
 		</p>
 	</div>
 </Page>
+
+<script>
+	// The animation is large, so it replaces the still image only once the page has loaded.
+	const preview = document.querySelector<HTMLImageElement>('#preview');
+	const animated = preview?.dataset.animated;
+
+	if (preview && animated && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		window.addEventListener('load', async () => {
+			const image = new Image();
+			image.src = animated;
+			try {
+				await image.decode();
+				preview.src = animated;
+			} catch {
+				// Keep the still image.
+			}
+		});
+	}
+</script>

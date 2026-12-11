@@ -80,3 +80,8 @@
   .prose img { border-radius: 1rem; }
   .prose hr { margin-block: 2.5em; border-color: var(--color-neutral-200); }
 }
+
+/* Long unbroken words wrap instead of widening the page */
+@layer base {
+  :is(h1, h2, h3) { overflow-wrap: anywhere; }
+}
