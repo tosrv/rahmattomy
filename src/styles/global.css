@@ -75,7 +75,7 @@
   .prose code { border-radius: 0.25rem; background: var(--color-neutral-100); padding: 0.15em 0.35em; font-size: 0.875em; }
   .prose pre { overflow-x: auto; border: 1px solid var(--color-neutral-200); border-radius: 1rem; background: var(--color-white); padding: 1.25rem; line-height: 1.6; }
   .prose pre code { background: none; padding: 0; }
-  .prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 1rem; }
+  .prose table { display: block; overflow-wrap: normal; overflow-x: auto; border-collapse: collapse; font-size: 1rem; }
   .prose :is(th, td) { border-bottom: 1px solid var(--color-neutral-200); padding: 0.5rem 1.5rem 0.5rem 0; text-align: left; }
   .prose img { border-radius: 1rem; }
   .prose hr { margin-block: 2.5em; border-color: var(--color-neutral-200); }
@@ -83,5 +83,5 @@
 
 /* Long unbroken words wrap instead of widening the page */
 @layer base {
-  :is(h1, h2, h3) { overflow-wrap: anywhere; }
+  body { overflow-wrap: anywhere; }
 }
