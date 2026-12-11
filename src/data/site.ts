@@ -27,10 +27,16 @@ export const socials: Link[] = [
 ];
 
 export const navLinks: Link[] = [
-	{ label: 'Projects', href: '/#projects' },
-	{ label: 'Work', href: '/#work' },
-	{ label: 'About', href: '/#about' },
-	{ label: 'Contact', href: '/#contact' },
+	{ label: 'Projects', href: '/projects/' },
+	{ label: 'Experience', href: '/experience/' },
+	{ label: 'Blog', href: '/blog/' },
+	{ label: 'About', href: '/about/' },
+	{ label: 'Contact', href: '/contact/' },
+];
+
+export const footerLinks: Link[] = [
+	{ label: 'Case studies', href: '/case-studies/' },
+	{ label: 'Skills', href: '/skills/' },
 ];
 
 export const hireCta: Link = { label: 'Hire me', href: '/hire/' };

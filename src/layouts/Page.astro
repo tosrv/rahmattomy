@@ -1,0 +1,20 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import { seo } from '../data/site';
+import Layout from './Layout.astro';
+
+/** A standard inner page. `title` gets the site name appended. */
+type Props = Omit<ComponentProps<typeof Layout>, 'title' | 'description'> & { title: string; description: string };
+
+const { title, ...rest } = Astro.props;
+---
+
+<Layout title={`${title} | ${seo.title}`} {...rest}>
+	<Navbar />
+	<main id="main" class="min-h-[60vh]">
+		<slot />
+	</main>
+	<Footer />
+</Layout>

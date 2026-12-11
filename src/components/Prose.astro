@@ -1,0 +1,10 @@
+---
+interface Props {
+	/** Must come from renderMarkdown, which escapes HTML. */
+	html: string;
+}
+
+const { html } = Astro.props;
+---
+
+<div class="prose" set:html={html} />

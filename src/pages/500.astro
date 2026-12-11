@@ -1,0 +1,17 @@
+---
+export const prerender = true;
+
+import PageHeader from '../components/PageHeader.astro';
+import Page from '../layouts/Page.astro';
+
+const intro = 'Please try again in a moment.';
+---
+
+<Page title="Something went wrong" description={intro} noindex>
+	<PageHeader title="Something went wrong" intro={intro}>
+		<p class="mt-8 flex gap-6 text-sm font-medium">
+			<a href="/" class="underline-offset-4 hover:underline">Home</a>
+			<a href="/projects/" class="underline-offset-4 hover:underline">Projects</a>
+		</p>
+	</PageHeader>
+</Page>
