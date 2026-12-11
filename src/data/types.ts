@@ -1,25 +1,96 @@
-export interface Publishable { status: 'draft' | 'published'; publishedAt: string } // ISO 8601 UTC
-export interface Project extends Publishable {
-	slug: string; title: string; subtitle?: string; description: string; category: string;
-	tags: string[]; year?: number; image?: string; preview?: string; demo?: string; repo?: string; featured: boolean;
+// Public content, as pages and the public API see it.
+
+export interface Link {
+	label: string;
+	href: string;
 }
+
+export interface Seo {
+	title: string;
+	description: string;
+}
+
+export interface Profile {
+	name: string;
+	role: string;
+	biographyHtml: string;
+	image?: string;
+	email: string;
+	location: string;
+	resumeUrl?: string;
+	socialLinks: Link[];
+}
+
+export interface Project {
+	slug: string;
+	title: string;
+	subtitle?: string;
+	description: string;
+	category?: string;
+	tags: string[];
+	year?: number;
+	image?: string;
+	preview?: string;
+	demo?: string;
+	repo?: string;
+	featured: boolean;
+	publishedAt: string;
+	seo: Seo;
+}
+
 export const caseStudySections = [
-	['context', 'Context and background'], ['problem', 'Problem statement'], ['constraints', 'Constraints'],
-	['investigation', 'Investigation'], ['decisions', 'Technical decisions'], ['architecture', 'Architecture'],
-	['implementation', 'Implementation'], ['results', 'Results'], ['tradeoffs', 'Tradeoffs'], ['lessons', 'Lessons learned'],
+	['context', 'Context and background'],
+	['problem', 'Problem statement'],
+	['constraints', 'Constraints'],
+	['investigation', 'Investigation'],
+	['decisions', 'Technical decisions'],
+	['architecture', 'Architecture'],
+	['implementation', 'Implementation'],
+	['results', 'Results'],
+	['tradeoffs', 'Tradeoffs'],
+	['lessons', 'Lessons learned'],
 ] as const;
+
 export type SectionKey = (typeof caseStudySections)[number][0];
-export interface CaseStudy extends Publishable {
-	slug: string; projectSlug: string; title: string; summary: string; sections: Partial<Record<SectionKey, string>>;
+
+export interface CaseStudy {
+	slug: string;
+	projectSlug: string;
+	projectTitle: string;
+	title: string;
+	summary: string;
+	/** Falls back to the project's image. */
+	cover?: string;
+	sections: { key: SectionKey; title: string; html: string }[];
+	publishedAt: string;
+	seo: Seo;
 }
+
 export interface Experience {
-	company: string; role: string; location: string; startMonth: string; endMonth?: string; // YYYY-MM
-	highlights: string[]; tags?: string[];
+	company: string;
+	role: string;
+	location: string;
+	/** YYYY-MM */
+	startMonth: string;
+	/** YYYY-MM. Missing means current. */
+	endMonth?: string;
+	descriptionHtml: string;
+	tags: string[];
 }
-export interface SkillGroup { category: string; skills: string[] }
-export interface Post extends Publishable {
-	slug: string; title: string; excerpt: string; body: string; category?: string; tags: string[]; cover?: string;
+
+export interface SkillGroup {
+	category: string;
+	skills: string[];
 }
-export interface ContentData {
-	projects: Project[]; caseStudies: CaseStudy[]; experience: Experience[]; skillGroups: SkillGroup[]; posts: Post[];
+
+export interface Post {
+	slug: string;
+	title: string;
+	excerpt: string;
+	html: string;
+	category?: string;
+	tags: string[];
+	cover?: string;
+	publishedAt: string;
+	seo: Seo;
 }
