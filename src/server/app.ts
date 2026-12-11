@@ -17,6 +17,13 @@ export function createApp(renderSite: RenderSite) {
 	app.route('/api/public', publicApi);
 	app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
 
+	// Existing CMS files are served before the Worker runs, so only unmatched paths reach this.
+	app.get('/admin/*', (c) => {
+		const lastSegment = c.req.path.split('/').at(-1) ?? '';
+		if (lastSegment.includes('.')) return c.text('Not found', 404);
+		return c.env.ASSETS.fetch(new Request(new URL('/admin/', c.req.url)));
+	});
+
 	app.all('*', (c) => renderSite(c.req.raw, c.env, c.executionCtx as ExecutionContext));
 
 	app.onError((error, c) => {

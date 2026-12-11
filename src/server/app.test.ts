@@ -35,3 +35,20 @@ test('only non-production responses are noindex', async () => {
 	const production = { ...env, SITE_ENV: 'production' } as unknown as Env;
 	expect((await get('/', site, production)).headers.get('x-robots-tag')).toBeNull();
 });
+
+
+test.each(['/admin/projects', '/admin/projects/1'])('%s loads the CMS', async (path) => {
+	assets.fetch.mockClear();
+	const res = await get(path);
+	expect(await res.text()).toBe('cms');
+	const [request] = assets.fetch.mock.calls[0] as unknown as [Request];
+	expect(new URL(request.url).pathname).toBe('/admin/');
+});
+
+test('missing CMS files return 404', async () => {
+	expect((await get('/admin/assets/old.js')).status).toBe(404);
+});
+
+test('/administrator goes to Astro', async () => {
+	expect(await (await get('/administrator')).text()).toBe('astro');
+});
