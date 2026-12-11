@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "rahmattomy-staging",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "cb5f8158-7302-48bd-8655-c7cfca7cf1f0",
       "migrations_dir": "migrations"
     }
   ],
