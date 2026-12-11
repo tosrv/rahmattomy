@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Staging only. Production is added in Phase 6.
+  "name": "rahmattomy-staging",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "binding": "ASSETS" },
+  "vars": { "SITE_ENV": "staging" }
+}

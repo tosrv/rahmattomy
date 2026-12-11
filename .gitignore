@@ -24,3 +24,9 @@ pnpm-debug.log*
 .idea/
 
 .vscode/
+
+
+# Cloudflare
+.wrangler/
+.dev.vars
+worker-configuration.d.ts
