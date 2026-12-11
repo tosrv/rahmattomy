@@ -1,0 +1,57 @@
+---
+export const prerender = true;
+
+import PageHeader from '../../components/PageHeader.astro';
+import Prose from '../../components/Prose.astro';
+import type { CaseStudy } from '../../data/types';
+import Page from '../../layouts/Page.astro';
+import { visibleSections } from '../../lib/case-study';
+import { content } from '../../server/services/content';
+
+export async function getStaticPaths() {
+	const caseStudies = await content.getCaseStudies();
+	return caseStudies.map((caseStudy) => ({ params: { slug: caseStudy.slug }, props: { caseStudy } }));
+}
+
+const { caseStudy } = Astro.props as { caseStudy: CaseStudy };
+const sections = visibleSections(caseStudy);
+const project = await content.getProject(caseStudy.projectSlug);
+---
+
+<Page
+	title={caseStudy.title}
+	description={caseStudy.summary}
+	image={project?.image}
+	type="article"
+	publishedTime={caseStudy.publishedAt}
+>
+	<PageHeader title={caseStudy.title} intro={caseStudy.summary}>
+		{project && (
+			<p class="mt-8 text-sm font-medium">
+				<a href={`/projects/${project.slug}/`} class="underline-offset-4 hover:underline">
+					View {project.title} <span aria-hidden="true">→</span>
+				</a>
+			</p>
+		)}
+	</PageHeader>
+	<div class="mx-auto grid max-w-6xl gap-12 px-6 pb-24 lg:grid-cols-[1fr_3fr]">
+		<nav aria-labelledby="sections-title" class="lg:sticky lg:top-24 lg:self-start">
+			<p id="sections-title" class="text-sm text-neutral-500">On this page</p>
+			<ul class="mt-3 space-y-2 text-sm font-medium">
+				{sections.map((section) => (
+					<li>
+						<a href={`#${section.key}`} class="text-neutral-600 transition-colors hover:text-neutral-900">{section.title}</a>
+					</li>
+				))}
+			</ul>
+		</nav>
+		<div class="min-w-0 space-y-16">
+			{sections.map((section) => (
+				<section id={section.key} class="scroll-mt-24">
+					<h2 class="mb-6 text-3xl font-bold tracking-tight">{section.title}</h2>
+					<Prose html={section.html} />
+				</section>
+			))}
+		</div>
+	</div>
+</Page>

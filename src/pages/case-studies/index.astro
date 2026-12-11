@@ -1,0 +1,18 @@
+---
+export const prerender = true;
+
+import CaseStudyList from '../../components/CaseStudyList.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Page from '../../layouts/Page.astro';
+import { content } from '../../server/services/content';
+
+const caseStudies = await content.getCaseStudies();
+const intro = 'A closer look at how selected projects were built.';
+---
+
+<Page title="Case studies" description={intro}>
+	<PageHeader title="Case studies" intro={intro} />
+	<div class="mx-auto max-w-6xl px-6 pb-24">
+		<CaseStudyList caseStudies={caseStudies} />
+	</div>
+</Page>
