@@ -1,16 +1,8 @@
-export interface Project {
-	title: string;
-	subtitle?: string;
-	description: string;
-	tags: string[];
-	year?: number;
-	image?: string;
-	demo?: string;
-	repo?: string;
-}
+import type { Project } from './types';
 
 export const projects: Project[] = [
 	{
+		slug: 'u-short',
 		title: 'U-Short',
 		subtitle: 'URL Shortener & QR Code Generator',
 		description:
@@ -19,8 +11,13 @@ export const projects: Project[] = [
 		image: '/projects/u-short.gif',
 		demo: 'https://u-short.fly.dev',
 		repo: 'https://github.com/tosrv/u-short',
+		category: 'Web application',
+		featured: true,
+		status: 'published',
+		publishedAt: '2026-11-25T00:00:00Z',
 	},
 	{
+		slug: 'yellow-store',
 		title: 'Yellow Store',
 		subtitle: 'Mini E-Commerce System',
 		description:
@@ -29,5 +26,9 @@ export const projects: Project[] = [
 		image: '/projects/yellowstore.gif',
 		demo: 'https://yellowstore-mu.vercel.app',
 		repo: 'https://github.com/tosrv/Mini-Store',
+		category: 'Web application',
+		featured: true,
+		status: 'published',
+		publishedAt: '2026-11-25T00:00:00Z',
 	},
 ];

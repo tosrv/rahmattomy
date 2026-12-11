@@ -7,8 +7,9 @@ import Footer from '../components/Footer.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { hire } from '../data/hire';
 import { profile } from '../data/site';
-import { projects } from '../data/projects';
+import { content } from '../server/services/content';
 
+const projects = await content.getProjects();
 const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(hire.quote.subject)}`;
 ---
 

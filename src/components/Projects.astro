@@ -1,7 +1,9 @@
 ---
-import { projects } from '../data/projects';
+import { content } from '../server/services/content';
 import ProjectCard from './ProjectCard.astro';
 import { projectsSection } from '../data/site';
+
+const projects = await content.getFeaturedProjects();
 ---
 
 <section id="projects" class="scroll-mt-20">
