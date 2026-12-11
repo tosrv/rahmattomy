@@ -1,9 +1,13 @@
 ---
-import { content } from '../server/services/content';
 import ProjectCard from './ProjectCard.astro';
 import { projectsSection } from '../data/site';
+import type { Project } from '../data/types';
 
-const projects = await content.getFeaturedProjects();
+interface Props {
+	projects: Project[];
+}
+
+const { projects } = Astro.props;
 ---
 
 <section id="projects" class="scroll-mt-20">

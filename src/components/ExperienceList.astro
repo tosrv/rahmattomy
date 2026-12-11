@@ -1,14 +1,14 @@
 ---
 import { workSection } from '../data/site';
+import type { Experience } from '../data/types';
 import { formatPeriod } from '../lib/dates';
-import { content } from '../server/services/content';
 
 interface Props {
+	experience: Experience[];
 	headingLevel?: 'h2' | 'h3';
 }
 
-const { headingLevel: Heading = 'h3' } = Astro.props;
-const experience = await content.getExperience();
+const { experience, headingLevel: Heading = 'h3' } = Astro.props;
 ---
 
 <ol class="space-y-12">
@@ -26,10 +26,11 @@ const experience = await content.getExperience();
 					)}
 				</div>
 				<p class="mt-1 text-neutral-600">{job.role}</p>
-				<ul class="mt-4 list-disc space-y-2 pl-5 text-neutral-600 marker:text-neutral-400">
-					{job.highlights.map((item) => <li>{item}</li>)}
-				</ul>
-				{job.tags && (
+				<div
+					class="mt-4 space-y-2 text-neutral-600 [&_a]:underline [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:marker:text-neutral-400"
+					set:html={job.descriptionHtml}
+				/>
+				{job.tags.length > 0 && (
 					<ul class="mt-4 flex flex-wrap gap-2">
 						{job.tags.map((tag) => (
 							<li class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">{tag}</li>

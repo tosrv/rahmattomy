@@ -1,6 +1,13 @@
 ---
-import { footer, footerLinks, socials } from '../data/site';
+import { footer, footerLinks } from '../data/site';
+import type { Profile } from '../data/types';
 
+interface Props {
+	profile: Profile;
+}
+
+const { profile } = Astro.props;
+const socials = [...profile.socialLinks, { label: 'Email', href: `mailto:${profile.email}` }];
 const year = new Date().getFullYear();
 ---
 

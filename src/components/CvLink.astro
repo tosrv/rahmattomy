@@ -1,9 +1,17 @@
 ---
 import { workSection } from '../data/site';
+
+interface Props {
+	href?: string;
+}
+
+const { href } = Astro.props;
 ---
 
-<p class="mt-12">
-	<a href={workSection.cv.href} download class="text-sm font-medium text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline">
-		{workSection.cv.label} <span aria-hidden="true">↓</span>
-	</a>
-</p>
+{href && (
+	<p class="mt-12">
+		<a href={href} download class="text-sm font-medium text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline">
+			{workSection.cvLabel} <span aria-hidden="true">↓</span>
+		</a>
+	</p>
+)}

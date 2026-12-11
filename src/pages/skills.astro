@@ -1,16 +1,16 @@
 ---
-export const prerender = true;
-
 import PageHeader from '../components/PageHeader.astro';
 import SkillGroups from '../components/SkillGroups.astro';
 import Page from '../layouts/Page.astro';
+import { content } from '../server/content';
 
+const [profile, skillGroups] = await Promise.all([content.getProfile(), content.getSkillGroups()]);
 const intro = 'The languages and tools I work with.';
 ---
 
-<Page title="Skills" description={intro}>
+<Page title="Skills" description={intro} profile={profile}>
 	<PageHeader title="Skills" intro={intro} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
-		<SkillGroups />
+		<SkillGroups groups={skillGroups} />
 	</div>
 </Page>

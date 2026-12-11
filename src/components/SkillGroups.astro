@@ -1,7 +1,11 @@
 ---
-import { content } from '../server/services/content';
+import type { SkillGroup } from '../data/types';
 
-const groups = await content.getSkillGroups();
+interface Props {
+	groups: SkillGroup[];
+}
+
+const { groups } = Astro.props;
 ---
 
 <div class="space-y-10">

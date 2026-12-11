@@ -1,15 +1,12 @@
 ---
-export const prerender = true;
-
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { hire } from '../data/hire';
-import { profile } from '../data/site';
-import { content } from '../server/services/content';
+import { content } from '../server/content';
 
-const projects = await content.getProjects();
+const [profile, projects] = await Promise.all([content.getProfile(), content.getProjects()]);
 const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(hire.quote.subject)}`;
 ---
 
@@ -106,5 +103,5 @@ const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(hire.quote.
 			</div>
 		</section>
 	</main>
-	<Footer />
+	<Footer profile={profile} />
 </Layout>

@@ -1,23 +1,22 @@
 ---
-export const prerender = true;
-
 import PageHeader from '../../components/PageHeader.astro';
 import Prose from '../../components/Prose.astro';
-import type { Post } from '../../data/types';
 import Page from '../../layouts/Page.astro';
 import { formatDate } from '../../lib/dates';
-import { renderMarkdown } from '../../lib/markdown';
-import { content } from '../../server/services/content';
+import { content } from '../../server/content';
 
-export async function getStaticPaths() {
-	const posts = await content.getPosts();
-	return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
-}
-
-const { post } = Astro.props as { post: Post };
+const [profile, post] = await Promise.all([content.getProfile(), content.getPost(Astro.params.slug!)]);
+if (!post) return new Response(null, { status: 404 });
 ---
 
-<Page title={post.title} description={post.excerpt} image={post.cover} type="article" publishedTime={post.publishedAt}>
+<Page
+	title={post.seo.title}
+	description={post.seo.description}
+	image={post.cover}
+	type="article"
+	publishedTime={post.publishedAt}
+	profile={profile}
+>
 	<article>
 		<PageHeader title={post.title}>
 			<p class="mt-6 flex flex-wrap gap-x-3 text-sm text-neutral-500">
@@ -26,7 +25,7 @@ const { post } = Astro.props as { post: Post };
 			</p>
 		</PageHeader>
 		<div class="mx-auto max-w-6xl px-6 pb-24">
-			<Prose html={renderMarkdown(post.body)} />
+			<Prose html={post.html} />
 			{post.tags.length > 0 && (
 				<ul class="mt-12 flex flex-wrap gap-2" aria-label="Tags">
 					{post.tags.map((tag) => (

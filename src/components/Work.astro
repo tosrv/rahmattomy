@@ -1,13 +1,21 @@
 ---
 import { workSection } from '../data/site';
+import type { Experience } from '../data/types';
 import CvLink from './CvLink.astro';
 import ExperienceList from './ExperienceList.astro';
+
+interface Props {
+	experience: Experience[];
+	resumeUrl?: string;
+}
+
+const { experience, resumeUrl } = Astro.props;
 ---
 
 <section id="work" class="scroll-mt-20">
 	<div class="mx-auto max-w-6xl px-6 py-24">
 		<h2 class="mb-12 text-3xl font-bold tracking-tight md:text-4xl">{workSection.title}</h2>
-		<ExperienceList />
-		<CvLink />
+		<ExperienceList experience={experience} />
+		<CvLink href={resumeUrl} />
 	</div>
 </section>

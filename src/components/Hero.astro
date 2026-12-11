@@ -1,5 +1,12 @@
 ---
-import { hero, hireCta, profile } from '../data/site';
+import { hero, hireCta, site } from '../data/site';
+import type { Profile } from '../data/types';
+
+interface Props {
+	profile: Profile;
+}
+
+const { profile } = Astro.props;
 ---
 
 <section id="hero" class="mx-auto flex max-w-6xl flex-col items-center px-6 pt-20 pb-28 text-center md:pt-32">
@@ -22,9 +29,9 @@ import { hero, hireCta, profile } from '../data/site';
 		<p class="mt-6 flex flex-wrap items-center justify-center gap-x-2 text-sm text-neutral-500">
 			<span>{profile.location}</span>
 			<span>·</span>
-			<span>{profile.timezoneLabel}</span>
+			<span>{site.timezoneLabel}</span>
 			<span>·</span>
-			<time id="local-clock" data-timezone={profile.timezone} class="font-medium text-neutral-700 tabular-nums">--:--:--</time>
+			<time id="local-clock" data-timezone={site.timezone} class="font-medium text-neutral-700 tabular-nums">--:--:--</time>
 		</p>
 
 		<div class="mt-10 flex flex-wrap justify-center gap-4">

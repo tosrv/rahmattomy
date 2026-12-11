@@ -1,21 +1,18 @@
 ---
-export const prerender = true;
-
 import PageHeader from '../../components/PageHeader.astro';
-import type { Project } from '../../data/types';
 import Page from '../../layouts/Page.astro';
-import { content } from '../../server/services/content';
+import { content } from '../../server/content';
 
-export async function getStaticPaths() {
-	const projects = await content.getProjects();
-	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
-}
-
-const { project } = Astro.props as { project: Project };
-const caseStudy = await content.getCaseStudyForProject(project.slug);
+const slug = Astro.params.slug!;
+const [profile, project, caseStudy] = await Promise.all([
+	content.getProfile(),
+	content.getProject(slug),
+	content.getCaseStudyForProject(slug),
+]);
+if (!project) return new Response(null, { status: 404 });
 ---
 
-<Page title={project.title} description={project.description} image={project.image}>
+<Page title={project.seo.title} description={project.seo.description} image={project.image} profile={profile}>
 	<PageHeader title={project.title} intro={project.subtitle} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
 		<p class="max-w-2xl text-lg text-neutral-700">{project.description}</p>
@@ -37,10 +34,12 @@ const caseStudy = await content.getCaseStudyForProject(project.slug);
 			<img id="preview" src={project.image} data-animated={project.preview} alt={`${project.title} in use`} class="mt-12 aspect-video w-full rounded-2xl border border-neutral-200 bg-neutral-100 object-cover" />
 		)}
 		<dl class="mt-12 grid gap-8 border-t border-neutral-200 pt-8 sm:grid-cols-[auto_auto_1fr] sm:gap-16">
-			<div>
-				<dt class="text-sm text-neutral-500">Category</dt>
-				<dd class="mt-2 font-medium">{project.category}</dd>
-			</div>
+			{project.category && (
+				<div>
+					<dt class="text-sm text-neutral-500">Category</dt>
+					<dd class="mt-2 font-medium">{project.category}</dd>
+				</div>
+			)}
 			{project.year && (
 				<div>
 					<dt class="text-sm text-neutral-500">Year</dt>

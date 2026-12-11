@@ -3,12 +3,19 @@ import type { ComponentProps } from 'astro/types';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
 import { seo } from '../data/site';
+import type { Profile } from '../data/types';
 import Layout from './Layout.astro';
 
-/** A standard inner page. `title` gets the site name appended. */
-type Props = Omit<ComponentProps<typeof Layout>, 'title' | 'description'> & { title: string; description: string };
+/**
+ * A standard inner page. `title` gets the site name appended.
+ * Error pages are `minimal`: they need no data, so they work when the database does not.
+ */
+type Props = Omit<ComponentProps<typeof Layout>, 'title' | 'description'> & { title: string; description: string } & (
+		| { profile: Profile; minimal?: false }
+		| { profile?: undefined; minimal: true }
+	);
 
-const { title, ...rest } = Astro.props;
+const { title, profile, minimal: _minimal, ...rest } = Astro.props;
 ---
 
 <Layout title={`${title} | ${seo.title}`} {...rest}>
@@ -16,5 +23,5 @@ const { title, ...rest } = Astro.props;
 	<main id="main" class="min-h-[60vh]">
 		<slot />
 	</main>
-	<Footer />
+	{profile && <Footer profile={profile} />}
 </Layout>

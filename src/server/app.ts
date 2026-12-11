@@ -15,7 +15,7 @@ export function createApp(renderSite: RenderSite) {
 	});
 
 	app.route('/api/public', publicApi);
-	app.all('/api/*', (c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
+	app.all('/api/*', (c) => c.notFound());
 
 	// Existing CMS files are served before the Worker runs, so only unmatched paths reach this.
 	app.get('/admin/*', (c) => {
@@ -25,6 +25,8 @@ export function createApp(renderSite: RenderSite) {
 	});
 
 	app.all('*', (c) => renderSite(c.req.raw, c.env, c.executionCtx as ExecutionContext));
+
+	app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
 
 	app.onError((error, c) => {
 		console.error(error);

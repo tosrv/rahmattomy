@@ -4,7 +4,6 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 import cloudflare from '@astrojs/cloudflare';
-import sitemap from '@astrojs/sitemap';
 
 // In dev, Astro rejects slashless URLs before they reach the Worker, which would
 // break /api routes. Builds are not affected.
@@ -30,5 +29,5 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [sitemap(), allowApiInDev]
+  integrations: [allowApiInDev]
 });

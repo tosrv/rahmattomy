@@ -1,6 +1,4 @@
 ---
-export const prerender = true;
-
 import Layout from '../layouts/Layout.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
@@ -9,16 +7,24 @@ import Projects from '../components/Projects.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+import { content } from '../server/content';
+
+const [profile, projects, experience, skillGroups] = await Promise.all([
+	content.getProfile(),
+	content.getFeaturedProjects(),
+	content.getExperience(),
+	content.getSkillGroups(),
+]);
 ---
 
 <Layout>
 	<Navbar />
 	<main id="main">
-		<Hero />
-		<Projects />
-		<Work />
-		<About />
-		<Contact />
+		<Hero profile={profile} />
+		<Projects projects={projects} />
+		<Work experience={experience} resumeUrl={profile.resumeUrl} />
+		<About profile={profile} skillGroups={skillGroups} />
+		<Contact email={profile.email} />
 	</main>
-	<Footer />
+	<Footer profile={profile} />
 </Layout>

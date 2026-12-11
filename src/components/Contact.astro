@@ -1,5 +1,11 @@
 ---
-import { contact, hireCta, profile } from '../data/site';
+import { contact, hireCta } from '../data/site';
+
+interface Props {
+	email: string;
+}
+
+const { email } = Astro.props;
 ---
 
 <section id="contact" class="scroll-mt-20 border-t border-neutral-200">
@@ -9,10 +15,10 @@ import { contact, hireCta, profile } from '../data/site';
 			{contact.description}
 		</p>
 		<a
-			href={`mailto:${profile.email}`}
+			href={`mailto:${email}`}
 			class="mt-10 inline-block rounded-full bg-neutral-900 px-6 py-3 font-medium text-white transition hover:bg-neutral-700"
 		>
-			{profile.email}
+			{email}
 		</a>
 		<p class="mt-6 text-sm">
 			<a href={hireCta.href} class="text-neutral-600 underline-offset-4 transition hover:text-neutral-900 hover:underline">

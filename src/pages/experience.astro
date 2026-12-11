@@ -1,18 +1,18 @@
 ---
-export const prerender = true;
-
 import CvLink from '../components/CvLink.astro';
 import ExperienceList from '../components/ExperienceList.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Page from '../layouts/Page.astro';
+import { content } from '../server/content';
 
+const [profile, experience] = await Promise.all([content.getProfile(), content.getExperience()]);
 const intro = 'Where I have worked and what I built there.';
 ---
 
-<Page title="Experience" description={intro}>
+<Page title="Experience" description={intro} profile={profile}>
 	<PageHeader title="Experience" intro={intro} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
-		<ExperienceList headingLevel="h2" />
-		<CvLink />
+		<ExperienceList experience={experience} headingLevel="h2" />
+		<CvLink href={profile.resumeUrl} />
 	</div>
 </Page>

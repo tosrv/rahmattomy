@@ -1,16 +1,14 @@
 ---
-export const prerender = true;
-
 import PageHeader from '../../components/PageHeader.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Page from '../../layouts/Page.astro';
-import { content } from '../../server/services/content';
+import { content } from '../../server/content';
 
-const projects = await content.getProjects();
+const [profile, projects] = await Promise.all([content.getProfile(), content.getProjects()]);
 const intro = 'Web applications I have built.';
 ---
 
-<Page title="Projects" description={intro}>
+<Page title="Projects" description={intro} profile={profile}>
 	<PageHeader title="Projects" intro={intro} />
 	<div class="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-2">
 		{projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}

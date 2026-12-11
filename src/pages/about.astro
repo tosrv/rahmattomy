@@ -1,23 +1,22 @@
 ---
-export const prerender = true;
-
 import PageHeader from '../components/PageHeader.astro';
-import { about, profile, socials } from '../data/site';
+import { about, site } from '../data/site';
 import Page from '../layouts/Page.astro';
+import { content } from '../server/content';
 
+const profile = await content.getProfile();
 const links = [
 	{ label: 'Experience', href: '/experience/' },
 	{ label: 'Skills', href: '/skills/' },
-	...socials,
+	...profile.socialLinks,
+	{ label: 'Email', href: `mailto:${profile.email}` },
 ];
 ---
 
-<Page title={about.title} description={`About ${profile.shortName}, a ${profile.role.toLowerCase()} in ${profile.location}.`}>
+<Page title={about.title} description={`About ${site.shortName}, a ${profile.role.toLowerCase()} in ${profile.location}.`} profile={profile}>
 	<PageHeader title={about.title} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
-		<div class="max-w-2xl space-y-6 text-lg text-neutral-700">
-			{about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-		</div>
+		<div class="max-w-2xl space-y-6 text-lg text-neutral-700 [&_a]:underline" set:html={profile.biographyHtml} />
 		<ul class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
 			{links.map((link) => (
 				<li><a href={link.href} class="underline-offset-4 hover:underline">{link.label}</a></li>
