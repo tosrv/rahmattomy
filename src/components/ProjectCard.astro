@@ -3,9 +3,10 @@ import type { Project } from '../data/types';
 
 interface Props {
 	project: Project;
+	headingLevel?: 'h2' | 'h3';
 }
 
-const { project } = Astro.props;
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
 ---
 
 <article class="flex flex-col rounded-2xl border border-neutral-200 bg-white overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
@@ -16,7 +17,9 @@ const { project } = Astro.props;
 	</div>
 	<div class="flex flex-1 flex-col p-6">
 		<div class="flex items-baseline justify-between gap-4">
-			<h3 class="text-xl font-bold">{project.title}</h3>
+			<Heading class="text-xl font-bold">
+				<a href={`/projects/${project.slug}/`} class="underline-offset-4 hover:underline">{project.title}</a>
+			</Heading>
 			{project.year && <span class="text-sm text-neutral-500">{project.year}</span>}
 		</div>
 		{project.subtitle && <p class="text-sm font-medium text-neutral-500">{project.subtitle}</p>}

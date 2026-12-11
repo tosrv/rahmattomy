@@ -1,0 +1,80 @@
+---
+export const prerender = true;
+
+import PageHeader from '../../components/PageHeader.astro';
+import type { Project } from '../../data/types';
+import Page from '../../layouts/Page.astro';
+import { content } from '../../server/services/content';
+
+export async function getStaticPaths() {
+	const projects = await content.getProjects();
+	return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+const caseStudy = await content.getCaseStudyForProject(project.slug);
+---
+
+<Page title={project.title} description={project.description} image={project.image}>
+	<PageHeader title={project.title} intro={project.subtitle} />
+	<div class="mx-auto max-w-6xl px-6 pb-24">
+		<p class="max-w-2xl text-lg text-neutral-700">{project.description}</p>
+		{(project.demo || project.repo) && (
+			<p class="mt-8 flex flex-wrap gap-4 text-sm font-medium">
+				{project.demo && (
+					<a href={project.demo} target="_blank" rel="noopener noreferrer" class="rounded-full bg-neutral-900 px-4 py-2 text-white transition hover:bg-neutral-700">
+						Live Demo ↗
+					</a>
+				)}
+				{project.repo && (
+					<a href={project.repo} target="_blank" rel="noopener noreferrer" class="rounded-full border border-neutral-300 px-4 py-2 transition-colors hover:border-neutral-900">
+						Source Code ↗
+					</a>
+				)}
+			</p>
+		)}
+		{project.image && (
+			<picture>
+				{project.preview && <source media="(prefers-reduced-motion: reduce)" srcset={project.image} />}
+				<img src={project.preview ?? project.image} alt={`${project.title} in use`} class="mt-12 aspect-video w-full rounded-2xl border border-neutral-200 bg-neutral-100 object-cover" />
+			</picture>
+		)}
+		<dl class="mt-12 grid gap-8 border-t border-neutral-200 pt-8 sm:grid-cols-[auto_auto_1fr] sm:gap-16">
+			<div>
+				<dt class="text-sm text-neutral-500">Category</dt>
+				<dd class="mt-2 font-medium">{project.category}</dd>
+			</div>
+			{project.year && (
+				<div>
+					<dt class="text-sm text-neutral-500">Year</dt>
+					<dd class="mt-2 font-medium">{project.year}</dd>
+				</div>
+			)}
+			<div>
+				<dt class="text-sm text-neutral-500">Technologies</dt>
+				<dd class="mt-2">
+					<ul class="flex flex-wrap gap-2">
+						{project.tags.map((tag) => (
+							<li class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">{tag}</li>
+						))}
+					</ul>
+				</dd>
+			</div>
+		</dl>
+		{caseStudy && (
+			<section class="mt-12 rounded-2xl border border-neutral-200 bg-white p-6 md:p-8">
+				<h2 class="text-xl font-bold">
+					<a href={`/case-studies/${caseStudy.slug}/`} class="underline-offset-4 hover:underline">
+						Read the case study <span aria-hidden="true">→</span>
+					</a>
+				</h2>
+				<p class="mt-2 max-w-2xl text-neutral-600">{caseStudy.summary}</p>
+			</section>
+		)}
+		<p class="mt-12 text-sm font-medium">
+			<a href="/projects/" class="text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline">
+				<span aria-hidden="true">←</span> All projects
+			</a>
+		</p>
+	</div>
+</Page>
