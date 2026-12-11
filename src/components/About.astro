@@ -16,11 +16,13 @@ const skills = skillGroups.flatMap((group) => group.skills);
 		<h2 class="text-3xl font-bold tracking-tight md:text-4xl">{about.title}</h2>
 		<div class="space-y-6 text-lg text-neutral-700">
 			<div class="space-y-6 [&_a]:underline" set:html={profile.biographyHtml} />
-			<ul class="flex flex-wrap gap-2 pt-2">
-				{skills.map((skill) => (
-					<li class="rounded-full border border-neutral-300 px-4 py-1.5 text-sm font-medium">{skill}</li>
-				))}
-			</ul>
+			{skills.length > 0 && (
+				<ul class="flex flex-wrap gap-2 pt-2">
+					{skills.map((skill) => (
+						<li class="rounded-full border border-neutral-300 px-4 py-1.5 text-sm font-medium">{skill}</li>
+					))}
+				</ul>
+			)}
 		</div>
 	</div>
 </section>

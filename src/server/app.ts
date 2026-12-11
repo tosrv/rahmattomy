@@ -4,6 +4,15 @@ import { publicApi } from './api/public';
 /** Renders a page with Astro. Injected because Astro's handler only loads in the Workers runtime. */
 export type RenderSite = (request: Request, env: Env, ctx: ExecutionContext) => Promise<Response>;
 
+function isMalformed(url: string) {
+	try {
+		decodeURIComponent(new URL(url).pathname);
+		return false;
+	} catch {
+		return true;
+	}
+}
+
 export function createApp(renderSite: RenderSite) {
 	const app = new Hono<{ Bindings: Env }>();
 
@@ -24,7 +33,11 @@ export function createApp(renderSite: RenderSite) {
 		return c.env.ASSETS.fetch(new Request(new URL('/admin/', c.req.url)));
 	});
 
-	app.all('*', (c) => renderSite(c.req.raw, c.env, c.executionCtx as ExecutionContext));
+	app.all('*', (c) => {
+		// Astro answers malformed URLs with a blank page.
+		const request = isMalformed(c.req.url) ? new Request(new URL('/404/', c.req.url)) : c.req.raw;
+		return renderSite(request, c.env, c.executionCtx as ExecutionContext);
+	});
 
 	app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
 

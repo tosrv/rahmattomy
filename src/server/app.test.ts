@@ -52,3 +52,11 @@ test('missing CMS files return 404', async () => {
 test('/administrator goes to Astro', async () => {
 	expect(await (await get('/administrator')).text()).toBe('astro');
 });
+
+test.each(['/%E0%A4%A/', '/projects/%ff/'])('malformed URL %s shows the 404 page', async (path) => {
+	const render = vi.fn(async () => new Response('not found', { status: 404 }));
+	const res = await get(path, render);
+	expect(res.status).toBe(404);
+	const [request] = render.mock.calls[0] as unknown as [Request];
+	expect(new URL(request.url).pathname).toBe('/404/');
+});

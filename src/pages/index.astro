@@ -21,8 +21,8 @@ const [profile, projects, experience, skillGroups] = await Promise.all([
 	<Navbar />
 	<main id="main">
 		<Hero profile={profile} />
-		<Projects projects={projects} />
-		<Work experience={experience} resumeUrl={profile.resumeUrl} />
+		{projects.length > 0 && <Projects projects={projects} />}
+		{experience.length > 0 && <Work experience={experience} resumeUrl={profile.resumeUrl} />}
 		<About profile={profile} skillGroups={skillGroups} />
 		<Contact email={profile.email} />
 	</main>

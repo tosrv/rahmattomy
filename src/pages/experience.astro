@@ -12,6 +12,7 @@ const intro = 'Where I have worked and what I built there.';
 <Page title="Experience" description={intro} profile={profile}>
 	<PageHeader title="Experience" intro={intro} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
+		{experience.length === 0 && <p class="text-neutral-600">No experience listed yet.</p>}
 		<ExperienceList experience={experience} headingLevel="h2" />
 		<CvLink href={profile.resumeUrl} />
 	</div>

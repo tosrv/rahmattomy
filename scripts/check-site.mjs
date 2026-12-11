@@ -133,26 +133,35 @@ export async function checkSite(baseUrl) {
 /** Runs the latest build against local D1 while `callback` runs. @param {(url: string) => Promise<void>} callback */
 async function withPreview(callback) {
 	const url = 'http://localhost:4331';
-	spawnSync('npm', ['run', 'db:migrate'], { stdio: 'ignore' });
-	// Its own process group, so that the Workers runtime it starts is stopped too.
+	const isRunning = () => fetch(url).then(() => true, () => false);
+
+	if (await isRunning()) throw new Error(`Something is already running on ${url}. Stop it first.`);
+	const migration = spawnSync('npm', ['run', 'db:migrate'], { encoding: 'utf8' });
+	if (migration.status !== 0) throw new Error(`Migrating local D1 failed.\n${migration.stdout}${migration.stderr}`);
+
 	const preview = spawn('npx', ['astro', 'preview', '--port', '4331'], { stdio: 'ignore', detached: true });
-	try {
-		for (let attempt = 0; ; attempt++) {
-			try {
-				await fetch(url);
-				break;
-			} catch {
-				if (attempt === 60) throw new Error('The preview did not start. Run npm run build first.');
-				await new Promise((resolve) => setTimeout(resolve, 500));
-			}
-		}
-		await callback(url);
-	} finally {
+	const stop = () => {
 		try {
 			if (preview.pid) process.kill(-preview.pid);
 		} catch {
 			// Already stopped.
 		}
+	};
+	const interrupt = () => {
+		stop();
+		process.exit(1);
+	};
+	process.once('SIGINT', interrupt);
+	process.once('SIGTERM', interrupt);
+
+	try {
+		for (let attempt = 0; !(await isRunning()); attempt++) {
+			if (attempt === 60) throw new Error('The preview did not start. Run npm run build first.');
+			await new Promise((resolve) => setTimeout(resolve, 500));
+		}
+		await callback(url);
+	} finally {
+		stop();
 	}
 }
 

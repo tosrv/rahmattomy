@@ -11,6 +11,7 @@ const intro = 'The languages and tools I work with.';
 <Page title="Skills" description={intro} profile={profile}>
 	<PageHeader title="Skills" intro={intro} />
 	<div class="mx-auto max-w-6xl px-6 pb-24">
+		{skillGroups.length === 0 && <p class="text-neutral-600">No skills listed yet.</p>}
 		<SkillGroups groups={skillGroups} />
 	</div>
 </Page>

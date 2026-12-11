@@ -11,6 +11,7 @@ const intro = 'Web applications I have built.';
 <Page title="Projects" description={intro} profile={profile}>
 	<PageHeader title="Projects" intro={intro} />
 	<div class="mx-auto grid max-w-6xl gap-6 px-6 pb-24 md:grid-cols-2">
+		{projects.length === 0 && <p class="text-neutral-600">No projects yet.</p>}
 		{projects.map((project) => <ProjectCard project={project} headingLevel="h2" />)}
 	</div>
 </Page>

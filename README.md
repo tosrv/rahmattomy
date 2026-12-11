@@ -53,6 +53,8 @@ Requires **Node.js 22.23.4+**.
 
 ```sh
 npm install
+npm run check
+npm run db:reset
 npm run dev
 ```
 
@@ -109,7 +111,7 @@ On Windows, work inside WSL. Smart App Control blocks tools this branch needs. R
 | `npm run build`          | Build the site and CMS to `dist/`                             |
 | `npm run deploy:staging` | Test, build, and deploy to staging                            |
 
-After installing, run `npm run check` (generates types the editor needs) and `npm run db:reset` (sets up local content) once.
+**Read every generated migration first.** Never apply one that drops a table: rows that reference it are deleted too. Rewrite it by hand; `npm test` catches this.
 
 Before deploying a new migration, apply it to staging: `npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc`.
 
