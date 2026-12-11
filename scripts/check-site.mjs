@@ -1,50 +1,73 @@
-// Checks the built site for broken links and missing basics. Usage: node scripts/check-site.mjs [folder]
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+// Checks a running site for broken links and missing basics.
+// Usage: node scripts/check-site.mjs [url]. Without a URL, it previews the latest build.
+import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'node-html-parser';
 
-const siteUrl = 'https://rahmattomy.com/';
+const siteUrl = 'https://rahmattomy.com';
+const missingPage = '/this-page-does-not-exist/';
 
-/** @param {string} root Folder with the built site */
-export function checkSite(root) {
+/**
+ * Crawls from the home page and the sitemap.
+ * @param {string} baseUrl Where the site is running, without a trailing slash
+ */
+export async function checkSite(baseUrl) {
 	/** @type {string[]} */
 	const problems = [];
-	const files = globSync('**/*.html', { cwd: root })
-		.map((file) => file.replaceAll('\\', '/'))
-		.filter((file) => !file.startsWith('admin/'))
-		.sort();
-	const pages = new Map(files.map((file) => [file, parse(readFileSync(join(root, file), 'utf8'))]));
-	const ids = new Map(
-		[...pages].map(([file, doc]) => [file, doc.querySelectorAll('[id]').map((element) => element.getAttribute('id'))]),
-	);
+
+	/** @typedef {{ status: number, location: string | null, doc: ReturnType<typeof parse> | undefined, ids: string[] }} Result */
+	/** @type {Map<string, Promise<Result>>} */
+	const results = new Map();
+	/** @param {string} path */
+	const load = (path) => {
+		const known = results.get(path);
+		if (known) return known;
+		const result = (async () => {
+			const response = await fetch(baseUrl + path, { redirect: 'manual' });
+			const isHtml = response.headers.get('content-type')?.startsWith('text/html') ?? false;
+			const doc = isHtml ? parse(await response.text()) : undefined;
+			if (!doc) await response.body?.cancel();
+			return {
+				status: response.status,
+				location: response.headers.get('location'),
+				doc,
+				ids: (doc?.querySelectorAll('[id]') ?? []).map((element) => element.getAttribute('id') ?? ''),
+			};
+		})();
+		results.set(path, result);
+		return result;
+	};
+
+	/** @type {string[]} */
+	const queue = [];
+	/** @param {string} path */
+	const addPage = (path) => {
+		if (!queue.includes(path)) queue.push(path);
+	};
 
 	/** @param {string} page @param {string} value @param {boolean} isLink */
-	const checkUrl = (page, value, isLink) => {
+	const checkUrl = async (page, value, isLink) => {
 		let url;
-		let path;
 		try {
-			url = new URL(value, siteUrl + page.replace(/index\.html$/, ''));
-			if (url.origin !== new URL(siteUrl).origin) return;
-			path = decodeURIComponent(url.pathname);
+			url = new URL(value, siteUrl + page);
+			decodeURIComponent(url.pathname);
 		} catch {
 			problems.push(`${page}: malformed URL ${value}`);
 			return;
 		}
+		if (url.origin !== siteUrl || /^\/(admin|api)\//.test(url.pathname)) return;
 
-		let target = path.slice(1);
-		if (value.startsWith('#')) {
-			target = page;
-		} else if (path.endsWith('/')) {
-			target += 'index.html';
-		} else if (isLink && existsSync(join(root, target, 'index.html'))) {
+		const target = await load(url.pathname);
+		const isSamePage = url.pathname === page;
+		if (isLink && target.status >= 300 && target.status < 400 && target.location?.endsWith(`${url.pathname}/`)) {
 			problems.push(`${page}: no trailing slash on ${value}`);
-			return;
+		} else if (target.status !== 200 && !isSamePage) {
+			problems.push(`${page}: broken link ${value}`);
+		} else if (url.hash && !target.ids.includes(decodeURIComponent(url.hash.slice(1)))) {
+			problems.push(`${page}: no anchor ${value}`);
+		} else if (isLink && target.doc) {
+			addPage(url.pathname);
 		}
-
-		const file = join(root, target);
-		if (!existsSync(file) || !statSync(file).isFile()) problems.push(`${page}: broken link ${value}`);
-		else if (url.hash && !ids.get(target)?.includes(url.hash.slice(1))) problems.push(`${page}: no anchor ${value}`);
 	};
 
 	const titles = new Map();
@@ -56,15 +79,34 @@ export function checkSite(root) {
 		else seen.set(value, page);
 	};
 
-	for (const [page, doc] of pages) {
+	addPage('/');
+	const sitemap = await fetch(`${baseUrl}/sitemap-0.xml`);
+	if (sitemap.ok) {
+		for (const [, location] of (await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)) {
+			const path = new URL(location).pathname;
+			if ((await load(path)).status === 200) addPage(path);
+			else if (path !== '/') problems.push(`sitemap: broken link ${path}`);
+		}
+	} else {
+		problems.push('sitemap: not found');
+	}
+	addPage(missingPage);
+
+	for (const page of queue) {
+		const { status, doc, ids } = await load(page);
+		const expected = page === missingPage ? 404 : 200;
+		if (status !== expected || !doc) {
+			problems.push(`${page}: status ${status}`);
+			continue;
+		}
+
 		recordUnique(titles, doc.querySelector('title')?.text, 'title', page);
 		recordUnique(descriptions, doc.querySelector('meta[name="description"]')?.getAttribute('content'), 'description', page);
 
 		const headings = doc.querySelectorAll('h1').length;
 		if (headings !== 1) problems.push(`${page}: ${headings} h1 elements`);
 
-		const pageIds = ids.get(page) ?? [];
-		for (const id of new Set(pageIds.filter((id, index) => pageIds.indexOf(id) !== index))) {
+		for (const id of new Set(ids.filter((id, index) => ids.indexOf(id) !== index))) {
 			problems.push(`${page}: duplicate id ${id}`);
 		}
 
@@ -78,20 +120,52 @@ export function checkSite(root) {
 			const isLink = element.rawTagName === 'a';
 			const sources = (element.getAttribute('srcset') ?? '').split(',').map((source) => source.trim().split(/\s+/)[0]);
 			const urls = [...['href', 'src', 'data-animated'].map((name) => element.getAttribute(name)), ...sources];
-			for (const url of new Set(urls)) if (url) checkUrl(page, url, isLink);
+			for (const url of new Set(urls)) if (url) await checkUrl(page, url, isLink);
 		}
 
 		const image = doc.querySelector('meta[property="og:image"]')?.getAttribute('content');
-		if (image) checkUrl(page, image, false);
+		if (image) await checkUrl(page, image, false);
 	}
 
-	if (files.length === 0) problems.push(`no pages found in ${root}`);
-	return { pages: files.length, problems };
+	return { pages: queue.length, problems };
+}
+
+/** Runs the latest build against local D1 while `callback` runs. @param {(url: string) => Promise<void>} callback */
+async function withPreview(callback) {
+	const url = 'http://localhost:4331';
+	spawnSync('npm', ['run', 'db:migrate'], { stdio: 'ignore' });
+	// Its own process group, so that the Workers runtime it starts is stopped too.
+	const preview = spawn('npx', ['astro', 'preview', '--port', '4331'], { stdio: 'ignore', detached: true });
+	try {
+		for (let attempt = 0; ; attempt++) {
+			try {
+				await fetch(url);
+				break;
+			} catch {
+				if (attempt === 60) throw new Error('The preview did not start. Run npm run build first.');
+				await new Promise((resolve) => setTimeout(resolve, 500));
+			}
+		}
+		await callback(url);
+	} finally {
+		try {
+			if (preview.pid) process.kill(-preview.pid);
+		} catch {
+			// Already stopped.
+		}
+	}
+}
+
+/** @param {string} url */
+async function report(url) {
+	const { pages, problems } = await checkSite(url);
+	for (const problem of problems) console.error(problem);
+	console.log(`${pages} pages, ${problems.length} problems`);
+	if (problems.includes('/: status 500')) console.log('Is local content imported? Try npm run db:reset.');
+	process.exitCode = problems.length > 0 ? 1 : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-	const { pages, problems } = checkSite(process.argv[2] ?? 'dist/client');
-	for (const problem of problems) console.error(problem);
-	console.log(`${pages} pages, ${problems.length} problems`);
-	process.exitCode = problems.length > 0 ? 1 : 0;
+	const url = process.argv[2]?.replace(/\/$/, '');
+	await (url ? report(url) : withPreview(report));
 }
