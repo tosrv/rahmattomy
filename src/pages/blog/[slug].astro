@@ -1,0 +1,44 @@
+---
+export const prerender = true;
+
+import PageHeader from '../../components/PageHeader.astro';
+import Prose from '../../components/Prose.astro';
+import type { Post } from '../../data/types';
+import Page from '../../layouts/Page.astro';
+import { formatDate } from '../../lib/dates';
+import { renderMarkdown } from '../../lib/markdown';
+import { content } from '../../server/services/content';
+
+export async function getStaticPaths() {
+	const posts = await content.getPosts();
+	return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+---
+
+<Page title={post.title} description={post.excerpt} image={post.cover} type="article" publishedTime={post.publishedAt}>
+	<article>
+		<PageHeader title={post.title}>
+			<p class="mt-6 flex flex-wrap gap-x-3 text-sm text-neutral-500">
+				<time datetime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+				{post.category && <span>· {post.category}</span>}
+			</p>
+		</PageHeader>
+		<div class="mx-auto max-w-6xl px-6 pb-24">
+			<Prose html={renderMarkdown(post.body)} />
+			{post.tags.length > 0 && (
+				<ul class="mt-12 flex flex-wrap gap-2" aria-label="Tags">
+					{post.tags.map((tag) => (
+						<li class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">{tag}</li>
+					))}
+				</ul>
+			)}
+			<p class="mt-12 text-sm font-medium">
+				<a href="/blog/" class="text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline">
+					<span aria-hidden="true">←</span> All posts
+				</a>
+			</p>
+		</div>
+	</article>
+</Page>

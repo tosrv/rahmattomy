@@ -1,0 +1,31 @@
+---
+export const prerender = true;
+
+import PageHeader from '../components/PageHeader.astro';
+import { contact, hireCta, profile, socials } from '../data/site';
+import Page from '../layouts/Page.astro';
+
+const otherLinks = socials.filter((link) => !link.href.startsWith('mailto:'));
+---
+
+<Page title="Contact" description={`Get in touch with ${profile.shortName}. ${contact.description}`}>
+	<PageHeader title={contact.title} intro={contact.description} />
+	<div class="mx-auto max-w-6xl px-6 pb-24">
+		<a href={`mailto:${profile.email}`} class="inline-block rounded-full bg-neutral-900 px-6 py-3 font-medium text-white transition hover:bg-neutral-700">
+			{profile.email}
+		</a>
+		<p class="mt-8 text-neutral-600">{profile.location} · {profile.timezoneLabel}</p>
+		<ul class="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+			{otherLinks.map((link) => (
+				<li>
+					<a href={link.href} target="_blank" rel="noopener noreferrer" class="underline-offset-4 hover:underline">{link.label} ↗</a>
+				</li>
+			))}
+			<li>
+				<a href={hireCta.href} class="underline-offset-4 hover:underline">
+					Hiring for a project? See how I work <span aria-hidden="true">→</span>
+				</a>
+			</li>
+		</ul>
+	</div>
+</Page>

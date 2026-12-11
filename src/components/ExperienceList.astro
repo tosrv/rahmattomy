@@ -1,0 +1,42 @@
+---
+import { workSection } from '../data/site';
+import { formatPeriod } from '../lib/dates';
+import { content } from '../server/services/content';
+
+interface Props {
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { headingLevel: Heading = 'h3' } = Astro.props;
+const experience = await content.getExperience();
+---
+
+<ol class="space-y-12">
+	{experience.map((job) => (
+		<li class="grid gap-4 md:grid-cols-[1fr_3fr] md:gap-12">
+			<div class="text-sm text-neutral-500">
+				<p class="font-medium text-neutral-700">{formatPeriod(job.startMonth, job.endMonth)}</p>
+				<p class="mt-1">{job.location}</p>
+			</div>
+			<div>
+				<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+					<Heading class="text-xl font-bold">{job.company}</Heading>
+					{!job.endMonth && (
+						<span class="rounded-full bg-neutral-900 px-2.5 py-0.5 text-xs font-medium text-white">{workSection.currentLabel}</span>
+					)}
+				</div>
+				<p class="mt-1 text-neutral-600">{job.role}</p>
+				<ul class="mt-4 list-disc space-y-2 pl-5 text-neutral-600 marker:text-neutral-400">
+					{job.highlights.map((item) => <li>{item}</li>)}
+				</ul>
+				{job.tags && (
+					<ul class="mt-4 flex flex-wrap gap-2">
+						{job.tags.map((tag) => (
+							<li class="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">{tag}</li>
+						))}
+					</ul>
+				)}
+			</div>
+		</li>
+	))}
+</ol>
