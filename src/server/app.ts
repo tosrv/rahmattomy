@@ -34,8 +34,8 @@ export function createApp(renderSite: RenderSite) {
 	});
 
 	app.all('*', (c) => {
-		// Astro answers malformed URLs with a blank page.
-		const request = isMalformed(c.req.url) ? new Request(new URL('/404/', c.req.url)) : c.req.raw;
+		// Astro answers malformed URLs with a blank page, so ask for one that does not exist instead.
+		const request = isMalformed(c.req.url) ? new Request(new URL('/malformed-url/', c.req.url)) : c.req.raw;
 		return renderSite(request, c.env, c.executionCtx as ExecutionContext);
 	});
 

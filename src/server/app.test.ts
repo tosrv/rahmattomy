@@ -58,5 +58,5 @@ test.each(['/%E0%A4%A/', '/projects/%ff/'])('malformed URL %s shows the 404 page
 	const res = await get(path, render);
 	expect(res.status).toBe(404);
 	const [request] = render.mock.calls[0] as unknown as [Request];
-	expect(new URL(request.url).pathname).toBe('/404/');
+	expect(new URL(request.url).pathname).toBe('/malformed-url/');
 });
