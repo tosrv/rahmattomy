@@ -12,7 +12,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 The site is static and deploys to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`. There is no Docker or server setup on `main`. Keep `public/CNAME` (custom domain `rahmattomy.com`) and don't add a `base` to `astro.config.mjs`. Run `npm run build` to verify changes before pushing.
 
-The `cloudflare-cms` branch is the in-progress Cloudflare version. It deploys manually to staging with `npm run deploy:staging`. Do not merge it into `main` before cutover: that would break the GitHub Pages deploy. Run `npm test` and `npm run check` along with the build.
+The `cloudflare-cms` branch is the in-progress Cloudflare version. It deploys manually to staging with `npm run deploy:staging`. Do not merge it into `main` before cutover: that would break the GitHub Pages deploy. Run `npm test`, `npm run check`, and `npm run check:site` along with the build. Content lives in D1: read it only in page frontmatter, through `src/server/content.ts`.
 
 ## Documentation
 

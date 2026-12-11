@@ -12,7 +12,7 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 - Dark mode toggle that follows the system preference and remembers the visitor's choice
 - Responsive navbar with an animated burger menu on mobile
 - Live local clock (WIB / UTC+7) in the hero
-- Content kept in plain TypeScript data files for easy editing
+- Content stored in Cloudflare D1
 - SEO basics: meta/Open Graph tags, canonical URL, and an auto-generated sitemap
 - Self-hosted [Satoshi](https://www.fontshare.com/fonts/satoshi) font
 - Floating scroll-to-top button that appears after scrolling down
@@ -32,22 +32,17 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 │   └── resume/             # Resume PDF
 ├── src/
 │   ├── components/         # Page sections and shared pieces
-│   ├── data/
-│   │   ├── site.ts         # Profile, SEO, nav, socials, section text
-│   │   ├── experience.ts   # Work experience entries
-│   │   ├── hire.ts         # /hire page copy (set bookingUrl to show a booking button)
-│   │   ├── projects.ts     # Projects
-│   │   ├── case-studies.ts # Case studies (Markdown sections)
-│   │   ├── posts.ts        # Blog posts (Markdown)
-│   │   └── skills.ts       # Skill groups
+│   ├── data/               # Site copy, /hire copy, and content types
 │   ├── layouts/
 │   │   ├── Layout.astro    # <head>, SEO tags, theme init, scroll-to-top
 │   │   └── Page.astro      # Standard inner page: navbar, main, footer
 │   ├── lib/                # Markdown and date helpers
 │   ├── pages/              # Routes
-│   ├── server/             # API and content access
+│   ├── server/             # API, database schema, and content queries
 │   └── styles/
 │       └── global.css      # Tailwind, fonts, dark mode palette
+├── migrations/             # D1 migrations
+├── seed/                   # Content for the first import
 ├── astro.config.mjs
 └── package.json
 ```
@@ -74,16 +69,12 @@ The dev server runs at `http://localhost:4321`.
 
 ## Editing Content
 
-All content lives in `src/data/` — components only handle layout.
+Projects, case studies, posts, experience, skills, and profile live in the D1 database. Until the CMS is ready (Phase 4), edit `seed/` and run `npm run db:reset` to change local content.
 
-- **Profile, SEO, nav, socials, Hero, About, Contact, Footer, section titles** — edit `src/data/site.ts`
-- **Projects** — edit `src/data/projects.ts`
-- **Work experience** — edit `src/data/experience.ts`
-- **Skills page** — edit `src/data/skills.ts`
-- **Case studies** — edit `src/data/case-studies.ts`. Empty sections are hidden.
-- **Blog** — edit `src/data/posts.ts`. Use `status: 'draft'` to hide a post.
-- **Hire page** — edit `src/data/hire.ts`
-- **Site URL** (used for the sitemap and canonical links) — set `site` in `astro.config.mjs`
+Other copy stays in code:
+
+- **SEO, navigation, hero, and section titles:** `src/data/site.ts`
+- **Hire page:** `src/data/hire.ts`
 
 ## Deployment
 
@@ -110,12 +101,17 @@ On Windows, work inside WSL. Smart App Control blocks tools this branch needs. R
 | `npm run dev`            | Start the site and API at `http://localhost:4321`             |
 | `npm run dev:cms`        | Start the CMS at `http://localhost:5173/admin/` (also needs `npm run dev`) |
 | `npm test`               | Run tests                                                     |
-| `npm run check:site`     | Check the built site for broken links and missing basics      |
+| `npm run check:site`     | Preview the build and check it for broken links               |
+| `npm run db:reset`       | Delete the local database and import the seed content again. Stop dev servers first |
+| `npm run db:migrate`     | Apply new migrations to the local database                    |
+| `npm run db:generate`    | Create a migration after changing `src/server/db/schema.ts`   |
 | `npm run check`          | Generate Cloudflare types and check TypeScript                |
 | `npm run build`          | Build the site and CMS to `dist/`                             |
 | `npm run deploy:staging` | Test, build, and deploy to staging                            |
 
-Run `npm run check` once after installing: it generates types the editor needs.
+After installing, run `npm run check` (generates types the editor needs) and `npm run db:reset` (sets up local content) once.
+
+Before deploying a new migration, apply it to staging: `npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc`.
 
 ## Dark Mode
 
