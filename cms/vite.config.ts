@@ -8,5 +8,13 @@ export default defineConfig({
 	plugins: [react(), tailwindcss()],
 	// Built into Astro's static output, so one deploy covers both apps.
 	build: { outDir: '../dist/client/admin', emptyOutDir: true },
-	server: { proxy: { '/api': 'http://localhost:4321' } },
+	server: {
+		// The API checks that writes come from its own origin, as they do once deployed.
+		proxy: Object.fromEntries(
+			['/api', '/media', '/projects'].map((path) => [
+				path,
+				{ target: 'http://localhost:4321', changeOrigin: true, headers: { origin: 'http://localhost:4321' } },
+			]),
+		),
+	},
 });
