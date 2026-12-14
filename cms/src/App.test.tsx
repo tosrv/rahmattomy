@@ -149,7 +149,7 @@ test('case study editor sends sections and SEO', async () => {
 		return { status: 200, body: { data: [] } };
 	};
 	at('/case-studies/new');
-	const project = (await screen.findByLabelText(/^Project/)) as HTMLSelectElement;
+	const project = await screen.findByLabelText(/^Project/);
 	await screen.findByRole('option', { name: 'Shop' });
 	fireEvent.change(project, { target: { value: '4' } });
 	fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Shop story' } });
@@ -165,4 +165,22 @@ test('case study editor sends sections and SEO', async () => {
 			seoDescription: '',
 		}),
 	);
+});
+
+test('published items link to the site and warn when the slug changes', async () => {
+	const row = { id: 3, title: 'P', slug: 'shop', tech: [], galleryIds: [], status: 'published', publishedAt: '2020-01-01T00:00:00.000Z' };
+	handler = (_m, path) => ({ status: 200, body: { data: path === '/projects/3' ? row : [] } });
+	at('/projects/3');
+	expect((await screen.findByRole('link', { name: /View on site/ })).getAttribute('href')).toBe('/projects/shop/');
+	fireEvent.change(screen.getByLabelText(/^Slug/), { target: { value: 'store' } });
+	expect(screen.getByText(/The old address will stop working/).textContent).toContain('/projects/store/');
+});
+
+test('drafts say they are not public, and project delete names what goes with it', async () => {
+	const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+	handler = (_m, path) => ({ status: 200, body: { data: path === '/projects/3' ? { id: 3, title: 'P', slug: 'p', tech: [], galleryIds: [], status: 'draft', publishedAt: null } : [] } });
+	at('/projects/3');
+	expect(await screen.findByText(/Not public yet/)).toBeTruthy();
+	fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+	expect(confirm.mock.calls[0][0]).toContain('Its case study and gallery are deleted too.');
 });

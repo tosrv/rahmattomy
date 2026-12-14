@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api, ApiFailure } from '../api';
-import { slugify } from './convert';
+import { publishState, slugify } from './convert';
 import { errorFor } from './errors';
 import { Field } from './Field';
 import { blank, fromApi, toApi, type FieldDef, type Values } from './fields';
@@ -15,15 +15,19 @@ type Props = {
 	id?: string;
 	single?: boolean;
 	backTo?: string;
+	publicPath?: (slug: string) => string;
+	deleteWarning?: string;
 };
 
-export function ResourceForm({ path, title, fields, id, single, backTo }: Props) {
+export function ResourceForm({ path, title, fields, id, single, backTo, publicPath, deleteWarning }: Props) {
 	const navigate = useNavigate();
 	const isNew = !single && !id;
 	const [values, setValues] = useState<Values | null>(isNew ? blank(fields) : null);
+	/** The item as last loaded or saved, to tell what is live. */
+	const [saved, setSavedRow] = useState<Values | null>(null);
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [message, setMessage] = useState('');
-	const [saved, setSaved] = useState('');
+	const [savedNote, setSaved] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [slugEdited, setSlugEdited] = useState(!isNew);
 	const { lookups, addMedia } = useLookups(fields);
@@ -33,7 +37,11 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 		if (isNew) return;
 		let live = true;
 		api<Values>('GET', itemPath)
-			.then((row) => live && setValues(fromApi(fields, row)))
+			.then((row) => {
+				if (!live) return;
+				setValues(fromApi(fields, row));
+				setSavedRow(row);
+			})
 			.catch((e: ApiFailure) => {
 				if (!live) return;
 				if (single && e.status === 404) setValues(blank(fields));
@@ -58,7 +66,11 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 		});
 	};
 
-	const submit = async (event: FormEvent) => {
+	const live = saved && publishState(saved.status, saved.publishedAt) === 'published';
+	const liveUrl = live && publicPath ? publicPath(String(saved.slug)) : null;
+	const slugChanged = live && publicPath && values.slug !== saved.slug;
+
+	const submit = async (event: { preventDefault(): void }) => {
 		event.preventDefault();
 		setBusy(true);
 		setErrors({});
@@ -69,6 +81,7 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 				navigate(`${backTo ?? path}/${row.id}`, { replace: true });
 			} else {
 				setValues(fromApi(fields, row));
+				setSavedRow(row);
 				setSaved('Saved.');
 			}
 		} catch (e) {
@@ -81,7 +94,7 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 	};
 
 	const remove = async () => {
-		if (!window.confirm(`Delete this item? This cannot be undone.`)) return;
+		if (!window.confirm(['Delete this item? This cannot be undone.', deleteWarning].filter(Boolean).join(' '))) return;
 		try {
 			await api('DELETE', itemPath);
 			navigate(backTo ?? path);
@@ -100,6 +113,17 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 					</Link>
 				)}
 			</div>
+			{publicPath && saved && (
+				<p className="text-sm text-neutral-600">
+					{liveUrl ? (
+						<a href={liveUrl} target="_blank" rel="noreferrer" className="font-medium underline">
+							View on site <span aria-hidden="true">↗</span>
+						</a>
+					) : (
+						'Not public yet: drafts and scheduled items are hidden from the site.'
+					)}
+				</p>
+			)}
 			{message && (
 				<p className="rounded-md bg-red-50 p-3 text-sm text-red-800" role="alert">
 					{message}
@@ -117,12 +141,17 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 					onSlugEdited={() => setSlugEdited(true)}
 				/>
 			))}
+			{slugChanged && (
+				<p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900" role="status">
+					The address changes from {publicPath(String(saved.slug))} to {publicPath(String(values.slug))}. The old address will stop working.
+				</p>
+			)}
 			<div className="flex items-center gap-4 border-t border-neutral-200 pt-4">
 				<button type="submit" disabled={busy} className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
 					{busy ? 'Saving…' : isNew ? 'Create' : 'Save'}
 				</button>
 				<span className="text-sm text-green-800" role="status">
-					{saved}
+					{savedNote}
 				</span>
 				{!isNew && !single && (
 					<button type="button" onClick={remove} className="ml-auto text-sm text-red-700">

@@ -24,6 +24,8 @@ function Edit() {
 			title={editId ? `Edit ${resource.singular}` : `New ${resource.singular}`}
 			fields={resource.fields}
 			id={editId}
+			publicPath={resource.publicPath}
+			deleteWarning={resource.deleteWarning}
 		/>
 	);
 }

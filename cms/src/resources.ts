@@ -8,6 +8,10 @@ export type Resource = {
 	fields: FieldDef[];
 	columns: Column[];
 	orderable?: boolean;
+	/** Public address of an item, for items that have a page. */
+	publicPath?: (slug: string) => string;
+	/** Extra line in the delete confirmation. */
+	deleteWarning?: string;
 };
 
 const s = (v: unknown) => String(v ?? '');
@@ -19,6 +23,8 @@ export const resources: Record<string, Resource> = {
 		title: 'Projects',
 		singular: 'project',
 		orderable: true,
+		publicPath: (slug) => `/projects/${slug}/`,
+		deleteWarning: 'Its case study and gallery are deleted too.',
 		columns: [
 			{ label: 'Title', value: (r) => s(r.title) },
 			{ label: 'Year', value: (r) => s(r.year) },
@@ -81,6 +87,7 @@ export const resources: Record<string, Resource> = {
 		path: '/case-studies',
 		title: 'Case studies',
 		singular: 'case study',
+		publicPath: (slug) => `/case-studies/${slug}/`,
 		columns: [
 			{ label: 'Title', value: (r) => s(r.title) },
 			{ label: 'Updated', value: (r) => day(r.updatedAt) },
@@ -100,6 +107,7 @@ export const resources: Record<string, Resource> = {
 		path: '/posts',
 		title: 'Posts',
 		singular: 'post',
+		publicPath: (slug) => `/blog/${slug}/`,
 		columns: [
 			{ label: 'Title', value: (r) => s(r.title) },
 			{ label: 'Updated', value: (r) => day(r.updatedAt) },
