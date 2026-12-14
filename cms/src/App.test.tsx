@@ -106,13 +106,13 @@ test('profile starts empty when none exists', async () => {
 const img = (id: number, over = {}) => ({ id, path: `/media/img${id}aaaaaa.webp`, filename: `f${id}.webp`, alt: `alt ${id}`, width: 10, height: 10, size: 2048, mimeType: 'image/webp', ...over });
 
 test('media library shows the in-use message when delete is refused', async () => {
-	vi.spyOn(window, 'confirm').mockReturnValue(true);
 	handler = (method) =>
 		method === 'DELETE'
 			? { status: 409, body: { error: { code: 'in_use', message: 'Still used by other content' } } }
 			: { status: 200, body: { data: [img(1)] } };
 	at('/media');
 	fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+	fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
 	expect(await screen.findByText('Still used by other content')).toBeTruthy();
 	expect(screen.getByAltText('alt 1')).toBeTruthy();
 });
