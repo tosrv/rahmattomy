@@ -1,11 +1,13 @@
 import { Hono, type Context } from 'hono';
 import { createDb } from '../../db/client';
 import { createAdmin } from '../../services/admin';
+import { createMediaAdmin, MAX_UPLOAD } from '../../services/admin-media';
 import { verifyAccess } from '../../auth/access';
 import { ApiError } from '../errors';
-import { mountResource } from './resource';
+import { idParam, mountResource } from './resource';
 import { renderMarkdown } from '../../../lib/markdown';
 import {
+	altInput,
 	categoryInput,
 	experienceInput,
 	parseBody,
@@ -57,7 +59,29 @@ export function createAdminApi({ devBypass }: AdminOptions) {
 	mountResource(admin, '/posts', postInput, (c) => adminFor(c).posts);
 	mountResource(admin, '/categories', categoryInput, (c) => adminFor(c).categories);
 	mountResource(admin, '/tags', tagInput, (c) => adminFor(c).tags);
-	admin.get('/media', async (c) => c.json({ data: await adminFor(c).media() }));
+	const mediaFor = (c: Context<AdminEnv>) => createMediaAdmin(createDb(c.env.DB), c.env.MEDIA);
+	admin.get('/media', async (c) => c.json({ data: await mediaFor(c).list() }));
+	admin.post('/media', async (c) => {
+		// Multipart adds a little on top of the file itself.
+		if (Number(c.req.header('Content-Length') ?? 0) > MAX_UPLOAD + 64 * 1024) {
+			throw new ApiError(413, 'too_large', 'Images can be up to 5 MB');
+		}
+		const form = await c.req.formData().catch(() => {
+			throw new ApiError(400, 'bad_request', 'Send the image as multipart form data');
+		});
+		const file = form.get('file');
+		if (!(file instanceof File)) throw new ApiError(422, 'invalid', 'Check the highlighted fields', { file: 'Choose an image' });
+		const alt = String(form.get('alt') ?? '').trim().slice(0, 300);
+		return c.json({ data: await mediaFor(c).upload(file, alt) }, 201);
+	});
+	admin.put('/media/:id', async (c) => {
+		const id = idParam(c.req.param('id'));
+		return c.json({ data: await mediaFor(c).updateAlt(id, (await parseBody(c, altInput)).alt) });
+	});
+	admin.delete('/media/:id', async (c) => {
+		await mediaFor(c).remove(idParam(c.req.param('id')));
+		return c.body(null, 204);
+	});
 	admin.get('/stats', async (c) => c.json({ data: await adminFor(c).stats() }));
 	admin.post('/preview', async (c) => c.json({ data: { html: renderMarkdown((await parseBody(c, previewInput)).markdown) } }));
 	admin.get('/profile', async (c) => c.json({ data: await adminFor(c).profile.get() }));

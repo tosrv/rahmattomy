@@ -130,3 +130,5 @@ export const tagInput = z.object({ name: required(60), slug });
 export type TagInput = z.output<typeof tagInput>;
 
 export const previewInput = z.object({ markdown: text(100_000) });
+
+export const altInput = z.object({ alt: text(300).default('') });

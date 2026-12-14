@@ -1,4 +1,4 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
@@ -70,7 +70,6 @@ export function createAdmin(db: Db, now: () => Date) {
 		posts: createPostsAdmin(db, stamp),
 		categories: crud<CategoryInput>(db, schema.categories),
 		tags: crud<TagInput>(db, schema.tags),
-		media: () => db.select().from(schema.media).orderBy(desc(schema.media.id)),
 		stats: () => getStats(db, now()),
 		profile: {
 			async get() {

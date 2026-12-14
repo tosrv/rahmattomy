@@ -17,6 +17,8 @@ export function useAdmin() {
 		for (const table of [postTags, tags, posts, projectImages, caseStudies, projects, profile, experiences, skills, categories, media]) {
 			await state.testDb.db.delete(table);
 		}
+		const { objects } = await state.testDb.media.list();
+		if (objects.length) await state.testDb.media.delete(objects.map((o) => o.key));
 	});
 
 	const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
