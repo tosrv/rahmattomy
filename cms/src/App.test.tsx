@@ -40,7 +40,9 @@ test('dashboard shows counts and the signed-in email', async () => {
 		body: { data: { projects: { draft: 1, published: 2, scheduled: 0 }, caseStudies: zero, posts: zero, experience: 3, skills: 4, recent: [{ type: 'project', id: 7, title: 'Shop', updatedAt: '2026-12-14T00:00:00Z' }] } },
 	});
 	at('/');
-	expect(await screen.findByText('2 published, 0 scheduled, 1 drafts')).toBeTruthy();
+	const projects = (await within(screen.getByRole('main')).findByRole('link', { name: 'Projects' })).closest('[data-slot=card]') as HTMLElement;
+	expect(projects.textContent).toContain('2');
+	expect(projects.textContent).toContain('0 scheduled and 1 drafts');
 	expect(screen.getByRole('link', { name: 'Shop' }).getAttribute('href')).toBe('/projects/7');
 	expect(await screen.findByText('me@example.com')).toBeTruthy();
 });

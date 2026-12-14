@@ -1,60 +1,192 @@
+import { Briefcase, FileText, FolderKanban, Image, LayoutDashboard, LogOut, BookOpen, ExternalLink, Shapes, Tags, User, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { Separator } from '@/components/ui/separator';
+import {
+	Sidebar,
+	SidebarContent,
+	SidebarFooter,
+	SidebarGroup,
+	SidebarGroupContent,
+	SidebarGroupLabel,
+	SidebarHeader,
+	SidebarInset,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	SidebarProvider,
+	SidebarTrigger,
+} from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from './api';
 
-const nav = [
-	['/', 'Dashboard'],
-	['/projects', 'Projects'],
-	['/case-studies', 'Case studies'],
-	['/experience', 'Experience'],
-	['/skills', 'Skills'],
-	['/posts', 'Posts'],
-	['/media', 'Media'],
-	['/categories', 'Categories'],
-	['/tags', 'Tags'],
-	['/profile', 'Profile'],
-] as const;
+const groups = [
+	{
+		label: 'Content',
+		items: [
+			{ to: '/projects', label: 'Projects', icon: FolderKanban },
+			{ to: '/case-studies', label: 'Case studies', icon: BookOpen },
+			{ to: '/experience', label: 'Experience', icon: Briefcase },
+			{ to: '/skills', label: 'Skills', icon: Wrench },
+			{ to: '/posts', label: 'Posts', icon: FileText },
+		],
+	},
+	{
+		label: 'Library',
+		items: [
+			{ to: '/media', label: 'Media', icon: Image },
+			{ to: '/categories', label: 'Categories', icon: Shapes },
+			{ to: '/tags', label: 'Tags', icon: Tags },
+			{ to: '/profile', label: 'Profile', icon: User },
+		],
+	},
+];
+
+const allItems = [{ to: '/', label: 'Dashboard' }, ...groups.flatMap((g) => g.items)];
+
+function Crumbs() {
+	const { pathname } = useLocation();
+	const section = allItems.find((item) => item.to !== '/' && (pathname === item.to || pathname.startsWith(`${item.to}/`)));
+	const rest = section ? pathname.slice(section.to.length + 1) : '';
+	const page = rest === 'new' ? 'New' : rest ? 'Edit' : null;
+
+	return (
+		<Breadcrumb>
+			<BreadcrumbList>
+				{!section ? (
+					<BreadcrumbItem>
+						<BreadcrumbPage>Dashboard</BreadcrumbPage>
+					</BreadcrumbItem>
+				) : page ? (
+					<>
+						<BreadcrumbItem>
+							<BreadcrumbLink asChild>
+								<Link to={section.to}>{section.label}</Link>
+							</BreadcrumbLink>
+						</BreadcrumbItem>
+						<BreadcrumbSeparator />
+						<BreadcrumbItem>
+							<BreadcrumbPage>{page}</BreadcrumbPage>
+						</BreadcrumbItem>
+					</>
+				) : (
+					<BreadcrumbItem>
+						<BreadcrumbPage>{section.label}</BreadcrumbPage>
+					</BreadcrumbItem>
+				)}
+			</BreadcrumbList>
+		</Breadcrumb>
+	);
+}
 
 export function Layout() {
 	const [email, setEmail] = useState('');
+	const { pathname } = useLocation();
 	useEffect(() => {
 		api<{ email: string }>('GET', '/me')
 			.then((me) => setEmail(me.email))
 			.catch(() => {});
 	}, []);
 
+	const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`));
+
 	return (
-		<div className="min-h-screen bg-neutral-50 text-neutral-900 md:flex">
-			<a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-2">
-				Skip to content
-			</a>
-			<aside className="border-b border-neutral-200 bg-white p-4 md:min-h-screen md:w-56 md:border-r md:border-b-0">
-				<p className="mb-4 font-bold">Portfolio CMS</p>
-				<nav aria-label="CMS">
-					<ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm md:flex-col">
-						{nav.map(([to, label]) => (
-							<li key={to}>
-								<NavLink to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'font-semibold underline' : 'hover:underline')}>
-									{label}
-								</NavLink>
-							</li>
+		<TooltipProvider>
+			<SidebarProvider>
+				<a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-2">
+					Skip to content
+				</a>
+				<Sidebar>
+					<SidebarHeader>
+						<SidebarMenu>
+							<SidebarMenuItem>
+								<SidebarMenuButton size="lg" asChild>
+									<Link to="/">
+										<span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">RT</span>
+										<span className="font-semibold">Portfolio CMS</span>
+									</Link>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						</SidebarMenu>
+					</SidebarHeader>
+					<SidebarContent>
+						<SidebarGroup>
+							<SidebarGroupContent>
+								<SidebarMenu>
+									<SidebarMenuItem>
+										<SidebarMenuButton asChild isActive={isActive('/')}>
+											<NavLink to="/" end>
+												<LayoutDashboard />
+												<span>Dashboard</span>
+											</NavLink>
+										</SidebarMenuButton>
+									</SidebarMenuItem>
+								</SidebarMenu>
+							</SidebarGroupContent>
+						</SidebarGroup>
+						{groups.map((group) => (
+							<SidebarGroup key={group.label}>
+								<SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+								<SidebarGroupContent>
+									<SidebarMenu>
+										{group.items.map(({ to, label, icon: Icon }) => (
+											<SidebarMenuItem key={to}>
+												<SidebarMenuButton asChild isActive={isActive(to)}>
+													<NavLink to={to}>
+														<Icon />
+														<span>{label}</span>
+													</NavLink>
+												</SidebarMenuButton>
+											</SidebarMenuItem>
+										))}
+									</SidebarMenu>
+								</SidebarGroupContent>
+							</SidebarGroup>
 						))}
-					</ul>
-				</nav>
-				<div className="mt-6 space-y-1 text-xs text-neutral-500">
-					{email && <p>{email}</p>}
-					<a className="underline" href="/" target="_blank" rel="noreferrer">
-						View site
-					</a>
-					{' · '}
-					<a className="underline" href="/cdn-cgi/access/logout">
-						Sign out
-					</a>
-				</div>
-			</aside>
-			<main id="main" className="flex-1 p-6 md:p-10">
-				<Outlet />
-			</main>
-		</div>
+					</SidebarContent>
+					<SidebarFooter>
+						{email && <p className="truncate px-2 text-xs text-muted-foreground">{email}</p>}
+						<SidebarMenu>
+							<SidebarMenuItem>
+								<SidebarMenuButton asChild>
+									<a href="/" target="_blank" rel="noreferrer">
+										<ExternalLink />
+										<span>View site</span>
+									</a>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+							<SidebarMenuItem>
+								<SidebarMenuButton asChild>
+									<a href="/cdn-cgi/access/logout">
+										<LogOut />
+										<span>Sign out</span>
+									</a>
+								</SidebarMenuButton>
+							</SidebarMenuItem>
+						</SidebarMenu>
+					</SidebarFooter>
+				</Sidebar>
+				<SidebarInset id="main">
+					<header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+						<SidebarTrigger className="-ml-1" />
+						<Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+						<Crumbs />
+					</header>
+					<div className="flex-1 p-4 md:p-8">
+						<Outlet />
+					</div>
+				</SidebarInset>
+				<Toaster position="bottom-right" />
+			</SidebarProvider>
+		</TooltipProvider>
 	);
 }

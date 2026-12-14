@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { ErrorAlert, LoadingRows, PageHeader } from '@/components/common';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '../api';
 
 type Counts = { draft: number; published: number; scheduled: number };
@@ -23,45 +25,67 @@ export function Dashboard() {
 			.catch((e: Error) => setMessage(e.message));
 	}, []);
 
-	if (message) return <p className="rounded-md bg-red-50 p-3 text-sm text-red-800" role="alert">{message}</p>;
-	if (!stats) return <p className="text-sm text-neutral-500">Loading…</p>;
-
-	const cards: [string, string, string][] = [
-		['Projects', '/projects', describe(stats.projects)],
-		['Posts', '/posts', describe(stats.posts)],
-		['Case studies', '/case-studies', describe(stats.caseStudies)],
-		['Experience', '/experience', `${stats.experience} entries`],
-		['Skills', '/skills', `${stats.skills} skills`],
-	];
+	const cards: [string, string, number, string][] = stats
+		? [
+				['Projects', '/projects', stats.projects.published, describe(stats.projects)],
+				['Posts', '/posts', stats.posts.published, describe(stats.posts)],
+				['Case studies', '/case-studies', stats.caseStudies.published, describe(stats.caseStudies)],
+				['Experience', '/experience', stats.experience, 'entries'],
+				['Skills', '/skills', stats.skills, 'skills listed'],
+			]
+		: [];
 
 	return (
-		<div className="space-y-8">
-			<h1 className="text-2xl font-bold">Dashboard</h1>
-			<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{cards.map(([label, to, detail]) => (
-					<li key={label} className="rounded-lg border border-neutral-200 bg-white p-4">
-						<h2 className="font-semibold">{to ? <Link to={to} className="hover:underline">{label}</Link> : label}</h2>
-						<p className="text-sm text-neutral-600">{detail}</p>
-					</li>
-				))}
-			</ul>
-			<section>
-				<h2 className="mb-2 font-semibold">Recently edited</h2>
-				{stats.recent.length === 0 ? (
-					<p className="text-sm text-neutral-500">Nothing edited yet.</p>
-				) : (
-					<ul className="space-y-1 text-sm">
-						{stats.recent.map((item) => (
-							<li key={`${item.type}-${item.id}`}>
-								<Link className="underline" to={`${recentPath[item.type]}/${item.id}`}>{item.title}</Link>{' '}
-								<span className="text-neutral-500">({item.type}, {new Date(item.updatedAt).toLocaleString()})</span>
+		<div className="space-y-6">
+			<PageHeader title="Dashboard" description="What is on the site right now." />
+			{message && <ErrorAlert message={message} />}
+			{!stats && !message && <LoadingRows rows={3} />}
+			{stats && (
+				<>
+					<ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+						{cards.map(([label, to, value, detail]) => (
+							<li key={label}>
+								<Card className="h-full">
+									<CardHeader>
+										<CardDescription>
+											<Link to={to} className="hover:underline">
+												{label}
+											</Link>
+										</CardDescription>
+										<CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
+									</CardHeader>
+									<CardContent className="text-sm text-muted-foreground">{detail}</CardContent>
+								</Card>
 							</li>
 						))}
 					</ul>
-				)}
-			</section>
+					<Card>
+						<CardHeader>
+							<CardTitle>Recently edited</CardTitle>
+						</CardHeader>
+						<CardContent>
+							{stats.recent.length === 0 ? (
+								<p className="text-sm text-muted-foreground">Nothing edited yet.</p>
+							) : (
+								<ul className="divide-y">
+									{stats.recent.map((item) => (
+										<li key={`${item.type}-${item.id}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+											<Link className="font-medium hover:underline" to={`${recentPath[item.type]}/${item.id}`}>
+												{item.title}
+											</Link>
+											<span className="text-muted-foreground">
+												{item.type}, {new Date(item.updatedAt).toLocaleString()}
+											</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</CardContent>
+					</Card>
+				</>
+			)}
 		</div>
 	);
 }
 
-const describe = (c: Counts) => `${c.published} published, ${c.scheduled} scheduled, ${c.draft} drafts`;
+const describe = (c: Counts) => `published, plus ${c.scheduled} scheduled and ${c.draft} drafts`;
