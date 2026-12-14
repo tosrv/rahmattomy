@@ -2,7 +2,8 @@ import { asc, eq } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
-import type { ProjectInput } from '../api/admin/validate';
+import { renderMarkdown } from '../../lib/markdown';
+import type { ExperienceInput, ProfileInput, ProjectInput, SkillInput } from '../api/admin/validate';
 import { guard, notFound } from './admin-errors';
 
 type Table = SQLiteTable & { id: SQLiteColumn; sortOrder?: SQLiteColumn };
@@ -59,5 +60,28 @@ export function createAdmin(db: Db, now: () => Date) {
 	const stamp = stampPublished(now);
 	return {
 		projects: crud<ProjectInput>(db, schema.projects, stamp),
+		experience: crud<ExperienceInput>(db, schema.experiences, (input) => ({
+			...input,
+			descriptionHtml: renderMarkdown(input.description),
+		})),
+		skills: crud<SkillInput>(db, schema.skills),
+		profile: {
+			async get() {
+				const [row] = await db.select().from(schema.profile).where(eq(schema.profile.id, 1));
+				if (!row) throw notFound();
+				return row;
+			},
+			async save(input: ProfileInput) {
+				const values = { ...input, biographyHtml: renderMarkdown(input.biography) };
+				const [row] = await guard(
+					db
+						.insert(schema.profile)
+						.values({ id: 1, ...values })
+						.onConflictDoUpdate({ target: schema.profile.id, set: values })
+						.returning(),
+				);
+				return row;
+			},
+		},
 	};
 }

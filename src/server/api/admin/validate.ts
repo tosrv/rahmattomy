@@ -80,3 +80,32 @@ export const projectInput = z.object({
 	...publishing,
 });
 export type ProjectInput = z.output<typeof projectInput>;
+
+export const experienceInput = z
+	.object({
+		company: required(120),
+		position: required(120),
+		employmentType: optionalText(60),
+		location: required(120),
+		startMonth: month,
+		endMonth: z.preprocess((v) => (v === '' ? null : v), month.nullable()).default(null),
+		description: text(5000).default(''),
+		tech: list(30),
+	})
+	.refine((v) => !v.endMonth || v.endMonth >= v.startMonth, { path: ['endMonth'], message: 'Must not be before the start' });
+export type ExperienceInput = z.output<typeof experienceInput>;
+
+export const skillInput = z.object({ name: required(60), category: required(60), label: optionalText(60) });
+export type SkillInput = z.output<typeof skillInput>;
+
+export const profileInput = z.object({
+	name: required(120),
+	role: required(120),
+	biography: text(5000).default(''),
+	imageId: optionalId,
+	email: z.email('Use a valid email').max(200),
+	location: required(120),
+	resumeUrl: optionalLink,
+	socialLinks: z.array(z.object({ label: required(40), href: link })).max(10, 'At most 10 links').default([]),
+});
+export type ProfileInput = z.output<typeof profileInput>;
