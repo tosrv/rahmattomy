@@ -33,6 +33,7 @@ export async function prepareImage(file: File): Promise<File> {
 	canvas.getContext('2d')!.drawImage(bitmap, 0, 0, plan.width, plan.height);
 	bitmap.close();
 	const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.85));
-	if (!blob || (blob.size >= file.size && plan.width === originalWidth)) return file;
+	// Some browsers cannot encode WebP and return PNG instead; keep the original then.
+	if (!blob || blob.type !== 'image/webp' || (blob.size >= file.size && plan.width === originalWidth)) return file;
 	return new File([blob], file.name.replace(/\.[^.]*$/, '') + '.webp', { type: 'image/webp' });
 }

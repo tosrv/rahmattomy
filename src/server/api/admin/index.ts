@@ -1,4 +1,5 @@
 import { Hono, type Context } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { createDb } from '../../db/client';
 import { createAdmin } from '../../services/admin';
 import { createMediaAdmin, MAX_UPLOAD } from '../../services/admin-media';
@@ -63,11 +64,14 @@ export function createAdminApi({ devBypass }: AdminOptions) {
 	mountResource(admin, '/tags', tagInput, (c) => adminFor(c).tags);
 	const mediaFor = (c: Context<AdminEnv>) => createMediaAdmin(createDb(c.env.DB), c.env.MEDIA);
 	admin.get('/media', async (c) => c.json({ data: await mediaFor(c).list() }));
-	admin.post('/media', async (c) => {
-		// Multipart adds a little on top of the file itself.
-		if (Number(c.req.header('Content-Length') ?? 0) > MAX_UPLOAD + 64 * 1024) {
+	// Stops reading once the body passes the limit, with or without Content-Length. Multipart adds a little on top of the file.
+	const uploadLimit = bodyLimit({
+		maxSize: MAX_UPLOAD + 64 * 1024,
+		onError: () => {
 			throw new ApiError(413, 'too_large', 'Images can be up to 5 MB');
-		}
+		},
+	});
+	admin.post('/media', uploadLimit, async (c) => {
 		const form = await c.req.formData().catch(() => {
 			throw new ApiError(400, 'bad_request', 'Send the image as multipart form data');
 		});

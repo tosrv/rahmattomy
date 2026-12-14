@@ -92,3 +92,31 @@ test('seeded files outside R2 can be removed from the library', async () => {
 	const id = await admin.addMedia('/projects/old.webp');
 	expect((await admin.del(`/api/admin/media/${id}`)).status).toBe(204);
 });
+
+test('uploads without Content-Length stop being read past the limit', async () => {
+	const { createApp } = await import('../../app');
+	const chunk = new Uint8Array(1024 * 1024);
+	let pulled = 0;
+	const stream = new ReadableStream<Uint8Array>({
+		pull(controller) {
+			if (pulled >= 40 * chunk.length) return controller.close();
+			pulled += chunk.length;
+			controller.enqueue(chunk);
+		},
+	});
+	const req = new Request('https://example.com/api/admin/media', {
+		method: 'POST',
+		headers: { Origin: 'https://example.com', 'Content-Type': 'multipart/form-data; boundary=x' },
+		body: stream,
+		duplex: 'half',
+	} as RequestInit);
+	expect(req.headers.get('content-length')).toBeNull();
+	const env = { SITE_ENV: 'staging', DB: admin.db.$client, MEDIA: admin.media } as unknown as Env;
+	const res = await createApp(async () => new Response(''), { devBypass: true }).fetch(req, env, {
+		waitUntil() {},
+		passThroughOnException() {},
+		props: {},
+	} as unknown as ExecutionContext);
+	expect(res.status).toBe(413);
+	expect(pulled).toBeLessThan(8 * chunk.length);
+});

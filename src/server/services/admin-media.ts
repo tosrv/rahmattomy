@@ -1,4 +1,4 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, not, sql } from 'drizzle-orm';
 import { ApiError } from '../api/errors';
 import type { Db } from '../db/client';
 import { media } from '../db/schema';
@@ -17,15 +17,12 @@ const cleanName = (name: string) =>
 
 /** Uploads to R2, alt text and safe deletion for the media library. */
 export function createMediaAdmin(db: Db, bucket: R2Bucket) {
-	async function usedInText(path: string) {
-		const [row] = await db.all<{ used: number }>(sql`
-			SELECT
-				EXISTS (SELECT 1 FROM posts WHERE instr(markdown, ${path}) > 0)
-				OR EXISTS (SELECT 1 FROM case_studies WHERE instr(sections, ${path}) > 0)
-				OR EXISTS (SELECT 1 FROM experiences WHERE instr(description, ${path}) > 0)
-				OR EXISTS (SELECT 1 FROM profile WHERE instr(biography, ${path}) > 0) AS used`);
-		return Boolean(row?.used);
-	}
+	/** True when Markdown anywhere mentions the path. Checked inside the delete itself, so a save in between cannot slip through. */
+	const usedInText = (path: string) => sql`(
+		EXISTS (SELECT 1 FROM posts WHERE instr(markdown, ${path}) > 0)
+		OR EXISTS (SELECT 1 FROM case_studies WHERE instr(sections, ${path}) > 0)
+		OR EXISTS (SELECT 1 FROM experiences WHERE instr(description, ${path}) > 0)
+		OR EXISTS (SELECT 1 FROM profile WHERE instr(biography, ${path}) > 0))`;
 
 	return {
 		list: () => db.select().from(media).orderBy(desc(media.id)),
@@ -59,8 +56,11 @@ export function createMediaAdmin(db: Db, bucket: R2Bucket) {
 		async remove(id: number) {
 			const [row] = await db.select().from(media).where(eq(media.id, id));
 			if (!row) throw notFound();
-			if (await usedInText(row.path)) throw new ApiError(409, 'in_use', 'This image is used inside a post, case study, experience or profile text');
-			await guard(db.delete(media).where(eq(media.id, id)), 'delete');
+			const deleted = await guard(
+				db.delete(media).where(and(eq(media.id, id), not(usedInText(row.path)))).returning({ id: media.id }),
+				'delete',
+			);
+			if (deleted.length === 0) throw new ApiError(409, 'in_use', 'This image is used inside a post, case study, experience or profile text');
 			if (row.path.startsWith('/media/')) await bucket.delete(row.path.slice('/media/'.length));
 		},
 	};

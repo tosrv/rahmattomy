@@ -52,7 +52,7 @@ export function children(db: Db, o: Options) {
 			try {
 				await guard(db.insert(t).values(list));
 			} catch (error) {
-				await removeParent();
+				await removeParent().catch((cleanup) => console.error('Could not remove half-saved item', cleanup));
 				throw error;
 			}
 		},
