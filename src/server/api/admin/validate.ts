@@ -58,8 +58,8 @@ const dateTime = z
 export const publishing = {
 	status: z.enum(['draft', 'published']).default('draft'),
 	publishedAt: z.preprocess(blankToNull, dateTime.nullable()).default(null),
-	seoTitle: optionalText(70).optional(),
-	seoDescription: optionalText(160).optional(),
+	seoTitle: z.preprocess(blankToNull, text(70).nullable()).optional(),
+	seoDescription: z.preprocess(blankToNull, text(160).nullable()).optional(),
 };
 
 export const orderInput = z.object({ ids: z.array(id).max(40, 'At most 40 items') });

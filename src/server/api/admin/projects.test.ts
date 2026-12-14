@@ -99,3 +99,9 @@ test('media in use cannot be deleted from under a project', async () => {
 test.each(['/api/admin/projects/abc', '/api/admin/projects/0', '/api/admin/projects/99'])('%s is 404', async (path) => {
 	expect((await admin.get(path)).status).toBe(404);
 });
+
+test('saving without SEO fields keeps the stored SEO', async () => {
+	const { id } = (await admin.post('/api/admin/projects', project({ seoTitle: 'SEO T', seoDescription: 'SEO D' }))).body.data;
+	const res = await admin.put(`/api/admin/projects/${id}`, project({ title: 'Renamed' }));
+	expect(res.body.data).toMatchObject({ title: 'Renamed', seoTitle: 'SEO T', seoDescription: 'SEO D' });
+});
