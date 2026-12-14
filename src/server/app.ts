@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { createAdminApi, type AdminOptions } from './api/admin';
+import { ApiError } from './api/errors';
 import { publicApi } from './api/public';
 
 /** Renders a page with Astro. Injected because Astro's handler only loads in the Workers runtime. */
@@ -13,7 +15,7 @@ function isMalformed(url: string) {
 	}
 }
 
-export function createApp(renderSite: RenderSite) {
+export function createApp(renderSite: RenderSite, options: AdminOptions = { devBypass: false }) {
 	const app = new Hono<{ Bindings: Env }>();
 
 	app.use(async (c, next) => {
@@ -24,6 +26,7 @@ export function createApp(renderSite: RenderSite) {
 	});
 
 	app.route('/api/public', publicApi);
+	app.route('/api/admin', createAdminApi(options));
 	app.all('/api/*', (c) => c.notFound());
 
 	// Existing CMS files are served before the Worker runs, so only unmatched paths reach this.
@@ -42,6 +45,10 @@ export function createApp(renderSite: RenderSite) {
 	app.notFound((c) => c.json({ error: { code: 'not_found', message: 'Not found' } }, 404));
 
 	app.onError((error, c) => {
+		if (error instanceof ApiError) {
+			const body = { code: error.code, message: error.message, ...(error.fields && { fields: error.fields }) };
+			return c.json({ error: body }, error.status);
+		}
 		console.error(error);
 		return c.json({ error: { code: 'internal_error', message: 'Something went wrong' } }, 500);
 	});

@@ -60,3 +60,30 @@ test.each(['/%E0%A4%A/', '/projects/%ff/'])('malformed URL %s shows the 404 page
 	const [request] = render.mock.calls[0] as unknown as [Request];
 	expect(new URL(request.url).pathname).toBe('/malformed-url/');
 });
+
+const send = (path: string, init: RequestInit, devBypass: boolean) =>
+	createApp(site, { devBypass }).fetch(new Request(`https://example.com${path}`, init), env, ctx);
+
+test('admin API is closed without sign-in', async () => {
+	const res = await send('/api/admin/me', {}, false);
+	expect(res.status).toBe(401);
+	expect(await res.json()).toMatchObject({ error: { code: 'unauthorized' } });
+});
+
+test('dev bypass signs in as the dev user', async () => {
+	const res = await send('/api/admin/me', {}, true);
+	expect(res.status).toBe(200);
+	expect(res.headers.get('cache-control')).toBe('no-store');
+	expect(await res.json()).toEqual({ data: { email: 'dev@localhost' } });
+});
+
+test.each([undefined, 'https://evil.example'])('writes from origin %s are blocked', async (origin) => {
+	const headers = origin ? { Origin: origin } : undefined;
+	const res = await send('/api/admin/me', { method: 'POST', headers }, true);
+	expect(res.status).toBe(403);
+});
+
+test('same-origin writes pass the origin check', async () => {
+	const res = await send('/api/admin/nope', { method: 'POST', headers: { Origin: 'https://example.com' } }, true);
+	expect(res.status).toBe(404);
+});
