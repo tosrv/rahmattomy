@@ -128,8 +128,6 @@ test('media library uploads a file and lists it first', async () => {
 });
 
 test('gallery adds images from the picker and sends their ids', async () => {
-	HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
-	HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; };
 	handler = (method, path) => {
 		if (path === '/media') return { status: 200, body: { data: [img(1), img(2)] } };
 		if (method === 'PUT') return { status: 200, body: { data: { id: 3, title: 'P', slug: 'p', tech: [], galleryIds: [2] } } };
@@ -138,8 +136,7 @@ test('gallery adds images from the picker and sends their ids', async () => {
 	};
 	at('/projects/3');
 	fireEvent.click(await screen.findByRole('button', { name: 'Add image' }));
-	await waitFor(() => expect(document.querySelector('dialog[open]')).toBeTruthy());
-	fireEvent.click(await within(document.querySelector<HTMLElement>('dialog[open]')!).findByRole('button', { name: 'alt 2' }));
+	fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'alt 2' }));
 	fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 	await waitFor(() => expect(calls.at(-1)).toMatchObject({ method: 'PUT', body: { galleryIds: [2] } }));
 });
@@ -179,10 +176,22 @@ test('published items link to the site and warn when the slug changes', async ()
 });
 
 test('drafts say they are not public, and project delete names what goes with it', async () => {
-	const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 	handler = (_m, path) => ({ status: 200, body: { data: path === '/projects/3' ? { id: 3, title: 'P', slug: 'p', tech: [], galleryIds: [], status: 'draft', publishedAt: null } : [] } });
 	at('/projects/3');
 	expect(await screen.findByText(/Not public yet/)).toBeTruthy();
 	fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-	expect(confirm.mock.calls[0][0]).toContain('Its case study and gallery are deleted too.');
+	const dialog = await screen.findByRole('alertdialog');
+	expect(dialog.textContent).toContain('Its case study and gallery are deleted too.');
+	fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+	expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+});
+
+test('confirming delete removes the item and returns to the list', async () => {
+	handler = (method, path) =>
+		method === 'DELETE' ? { status: 204 } : { status: 200, body: { data: path === '/skills/4' ? { id: 4, name: 'Go', category: 'Backend' } : [] } };
+	at('/skills/4');
+	fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+	fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
+	await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.path === '/skills/4')).toBe(true));
+	expect(await screen.findByRole('heading', { name: 'Skills' })).toBeTruthy();
 });

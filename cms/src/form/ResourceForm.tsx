@@ -1,9 +1,16 @@
+import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { toast } from 'sonner';
+import { ConfirmButton } from '@/components/ConfirmButton';
+import { ErrorAlert, LoadingRows, PageHeader } from '@/components/common';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api, ApiFailure } from '../api';
 import { publishState, slugify } from './convert';
 import { errorFor } from './errors';
-import { Field } from './Field';
+import { Field, SELF_CARDS } from './Field';
 import { blank, fromApi, toApi, type FieldDef, type Values } from './fields';
 import { useLookups } from './useLookups';
 
@@ -19,6 +26,9 @@ type Props = {
 	deleteWarning?: string;
 };
 
+/** Fields shown in the narrow right column on wide screens. */
+const SIDE = new Set<FieldDef['kind']>(['publish', 'seo', 'media', 'category', 'checkbox']);
+
 export function ResourceForm({ path, title, fields, id, single, backTo, publicPath, deleteWarning }: Props) {
 	const navigate = useNavigate();
 	const isNew = !single && !id;
@@ -27,11 +37,11 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 	const [saved, setSavedRow] = useState<Values | null>(null);
 	const [errors, setErrors] = useState<Record<string, string>>({});
 	const [message, setMessage] = useState('');
-	const [savedNote, setSaved] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [slugEdited, setSlugEdited] = useState(!isNew);
 	const { lookups, addMedia } = useLookups(fields);
 	const itemPath = single ? path : `${path}/${id}`;
+	const listPath = backTo ?? path;
 
 	useEffect(() => {
 		if (isNew) return;
@@ -52,10 +62,16 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 		};
 	}, [itemPath, isNew, single, fields]);
 
-	if (!values) return <p className="text-sm text-neutral-500">{message || 'Loading…'}</p>;
+	if (!values) {
+		return (
+			<div className="space-y-6">
+				<PageHeader title={title} />
+				{message ? <ErrorAlert message={message} /> : <LoadingRows rows={6} />}
+			</div>
+		);
+	}
 
 	const set = (patch: Values) => {
-		setSaved('');
 		setValues((current) => {
 			const next = { ...current, ...patch };
 			const slugField = fields.find((f) => f.kind === 'slug');
@@ -78,11 +94,12 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 		try {
 			const row = await api<Values>(isNew ? 'POST' : 'PUT', isNew ? path : itemPath, toApi(fields, values));
 			if (isNew) {
-				navigate(`${backTo ?? path}/${row.id}`, { replace: true });
+				toast.success('Created.');
+				navigate(`${listPath}/${row.id}`, { replace: true });
 			} else {
 				setValues(fromApi(fields, row));
 				setSavedRow(row);
-				setSaved('Saved.');
+				toast.success('Saved.');
 			}
 		} catch (e) {
 			const failure = e as ApiFailure;
@@ -94,69 +111,99 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 	};
 
 	const remove = async () => {
-		if (!window.confirm(['Delete this item? This cannot be undone.', deleteWarning].filter(Boolean).join(' '))) return;
 		try {
 			await api('DELETE', itemPath);
-			navigate(backTo ?? path);
+			toast.success('Deleted.');
+			navigate(listPath);
 		} catch (e) {
 			setMessage((e as Error).message);
 		}
 	};
 
+	const render = (field: FieldDef) => (
+		<Field
+			key={field.name}
+			field={field}
+			values={values}
+			set={set}
+			error={errorFor(field, errors)}
+			lookups={lookups}
+			addMedia={addMedia}
+			onSlugEdited={() => setSlugEdited(true)}
+		/>
+	);
+	const main = fields.filter((f) => !SIDE.has(f.kind));
+	const details = fields.filter((f) => SIDE.has(f.kind) && !SELF_CARDS.has(f.kind));
+	const selfCards = fields.filter((f) => SELF_CARDS.has(f.kind));
+	const hasSide = details.length + selfCards.length > 0;
+
 	return (
-		<form onSubmit={submit} className="max-w-3xl space-y-5" noValidate>
-			<div className="flex items-center justify-between gap-4">
-				<h1 className="text-2xl font-bold">{title}</h1>
-				{!single && (
-					<Link to={backTo ?? path} className="text-sm underline">
-						Back to list
-					</Link>
+		<form onSubmit={submit} className="space-y-6" noValidate>
+			<PageHeader
+				title={title}
+				description={
+					publicPath && saved ? (
+						liveUrl ? (
+							<a href={liveUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline">
+								View on site <ExternalLink className="size-3.5" aria-hidden="true" />
+							</a>
+						) : (
+							'Not public yet: drafts and scheduled items are hidden from the site.'
+						)
+					) : undefined
+				}
+				actions={
+					!single && (
+						<Button variant="ghost" asChild>
+							<Link to={listPath}>
+								<ArrowLeft />
+								Back to list
+							</Link>
+						</Button>
+					)
+				}
+			/>
+			{message && <ErrorAlert message={message} />}
+			<div className={hasSide ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-3xl'}>
+				<Card>
+					<CardContent className="grid gap-6">{main.map(render)}</CardContent>
+				</Card>
+				{hasSide && (
+					<div className="grid gap-6">
+						{selfCards.filter((f) => f.kind === 'publish').map(render)}
+						{details.length > 0 && (
+							<Card>
+								<CardHeader>
+									<CardTitle className="text-base">Details</CardTitle>
+								</CardHeader>
+								<CardContent className="grid gap-5">{details.map(render)}</CardContent>
+							</Card>
+						)}
+						{selfCards.filter((f) => f.kind !== 'publish').map(render)}
+					</div>
 				)}
 			</div>
-			{publicPath && saved && (
-				<p className="text-sm text-neutral-600">
-					{liveUrl ? (
-						<a href={liveUrl} target="_blank" rel="noreferrer" className="font-medium underline">
-							View on site <span aria-hidden="true">↗</span>
-						</a>
-					) : (
-						'Not public yet: drafts and scheduled items are hidden from the site.'
-					)}
-				</p>
-			)}
-			{message && (
-				<p className="rounded-md bg-red-50 p-3 text-sm text-red-800" role="alert">
-					{message}
-				</p>
-			)}
-			{fields.map((field) => (
-				<Field
-					key={field.name}
-					field={field}
-					values={values}
-					set={set}
-					error={errorFor(field, errors)}
-					lookups={lookups}
-					addMedia={addMedia}
-					onSlugEdited={() => setSlugEdited(true)}
-				/>
-			))}
 			{slugChanged && (
-				<p className="rounded-md bg-amber-50 p-3 text-sm text-amber-900" role="status">
-					The address changes from {publicPath(String(saved.slug))} to {publicPath(String(values.slug))}. The old address will stop working.
-				</p>
+				<Alert role="status">
+					<TriangleAlert />
+					<AlertDescription>
+						The address changes from {publicPath(String(saved.slug))} to {publicPath(String(values.slug))}. The old address will stop working.
+					</AlertDescription>
+				</Alert>
 			)}
-			<div className="flex items-center gap-4 border-t border-neutral-200 pt-4">
-				<button type="submit" disabled={busy} className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+			<div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+				<Button type="submit" disabled={busy}>
 					{busy ? 'Saving…' : isNew ? 'Create' : 'Save'}
-				</button>
-				<span className="text-sm text-green-800" role="status">
-					{savedNote}
-				</span>
+				</Button>
 				{!isNew && !single && (
-					<button type="button" onClick={remove} className="ml-auto text-sm text-red-700">
-						Delete
-					</button>
+					<div className="ml-auto">
+						<ConfirmButton
+							label="Delete"
+							title="Delete this item?"
+							description={['This cannot be undone.', deleteWarning].filter(Boolean).join(' ')}
+							onConfirm={remove}
+						/>
+					</div>
 				)}
 			</div>
 		</form>
