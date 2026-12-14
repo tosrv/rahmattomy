@@ -5,6 +5,14 @@
 /* shadcn/ui theme: neutral, light. Only the CMS loads this file. */
 @custom-variant dark (&:is(.dark *));
 
+/* State variants the shadcn radix-nova components use. Radix sets data-state; some parts set a boolean attribute that may be "false". */
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+@custom-variant data-checked (&:where([data-state="checked"], [data-checked]:not([data-checked="false"])));
+@custom-variant data-active (&:where([data-state="active"], [data-active]:not([data-active="false"])));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
