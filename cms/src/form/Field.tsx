@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { api } from '../api';
 import { MediaPicker, Thumb } from '../media/MediaPicker';
 import type { MediaItem } from '../media/upload';
+import { caseStudySections } from '../../../src/data/types';
 import { fromLocalInput, publishState, toLocalInput } from './convert';
 import type { FieldDef, Values } from './fields';
 
@@ -9,6 +10,7 @@ export type Lookups = {
 	media: MediaItem[];
 	categories: { id: number; name: string; kind: string }[];
 	tags: { id: number; name: string }[];
+	projects: { id: number; title: string }[];
 };
 
 type Props = {
@@ -82,7 +84,7 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 		case 'markdown':
 			return (
 				<Wrapper field={field} error={error}>
-					<MarkdownInput a11y={a11y} value={text(value)} onChange={(v) => set({ [field.name]: v })} />
+					<MarkdownInput label={field.label} a11y={a11y} value={text(value)} onChange={(v) => set({ [field.name]: v })} />
 				</Wrapper>
 			);
 		case 'checkbox':
@@ -156,6 +158,52 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 				</fieldset>
 			);
 		}
+		case 'project':
+			return (
+				<Wrapper field={field} error={error}>
+					<select
+						{...a11y}
+						className={input}
+						value={value == null ? '' : String(value)}
+						onChange={(e) => set({ [field.name]: e.target.value ? Number(e.target.value) : null })}
+					>
+						<option value="">Choose a project</option>
+						{lookups.projects.map((p) => (
+							<option key={p.id} value={p.id}>
+								{p.title}
+							</option>
+						))}
+					</select>
+				</Wrapper>
+			);
+		case 'sections': {
+			const sections = (value as Record<string, string>) ?? {};
+			return (
+				<fieldset className="space-y-2">
+					<legend className="text-sm font-medium">{field.label}</legend>
+					<p className="text-xs text-neutral-500">Empty sections are hidden on the site.</p>
+					{caseStudySections.map(([key, title]) => (
+						<details key={key} open={Boolean(sections[key]?.trim())} className="rounded-md border border-neutral-200 bg-white p-3">
+							<summary className="cursor-pointer text-sm font-medium">
+								{title}
+								{!sections[key]?.trim() && <span className="ml-2 text-xs font-normal text-neutral-500">(empty)</span>}
+							</summary>
+							<div className="mt-3">
+								<MarkdownInput
+									label={title}
+									a11y={{ id: `field-section-${key}`, 'aria-label': title }}
+									value={sections[key] ?? ''}
+									onChange={(v) => set({ [field.name]: { ...sections, [key]: v } })}
+								/>
+							</div>
+						</details>
+					))}
+					{error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+				</fieldset>
+			);
+		}
+		case 'seo':
+			return <SeoInput values={values} set={set} error={error} />;
 		case 'category': {
 			const options = lookups.categories.filter((c) => c.kind === field.categoryKind).map((c) => ({ id: c.id, label: c.name }));
 			return (
@@ -210,7 +258,7 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 	}
 }
 
-function MarkdownInput({ a11y, value, onChange }: { a11y: object; value: string; onChange: (v: string) => void }) {
+function MarkdownInput({ label, a11y, value, onChange }: { label: string; a11y: { id: string; 'aria-label'?: string }; value: string; onChange: (v: string) => void }) {
 	const [preview, setPreview] = useState<string | null>(null);
 	const [error, setError] = useState('');
 	const showPreview = async () => {
@@ -221,24 +269,50 @@ function MarkdownInput({ a11y, value, onChange }: { a11y: object; value: string;
 			setError((e as Error).message);
 		}
 	};
+	const tab = (active: boolean) => (active ? 'font-semibold underline' : 'underline-offset-2 hover:underline');
 	return (
 		<div className="space-y-2">
-			<div className="flex gap-2 text-sm">
-				<button type="button" className={preview === null ? 'font-semibold underline' : 'underline-offset-2 hover:underline'} onClick={() => setPreview(null)}>
+			<div className="flex gap-2 text-sm" role="group" aria-label={`${label} view`}>
+				<button type="button" aria-pressed={preview === null} className={tab(preview === null)} onClick={() => setPreview(null)}>
 					Write
 				</button>
-				<button type="button" className={preview !== null ? 'font-semibold underline' : 'underline-offset-2 hover:underline'} onClick={showPreview}>
+				<button type="button" aria-pressed={preview !== null} className={tab(preview !== null)} onClick={showPreview}>
 					Preview
 				</button>
 			</div>
-			{preview === null ? (
-				<textarea {...a11y} className={`${input} font-mono`} rows={12} value={value} onChange={(e) => onChange(e.target.value)} />
-			) : (
+			{/* The textarea stays mounted so its label always has a target. */}
+			<textarea {...a11y} hidden={preview !== null} className={`${input} font-mono`} rows={12} value={value} onChange={(e) => onChange(e.target.value)} />
+			{preview !== null && (
 				// The server renders Markdown with raw HTML disabled.
-				<div className="prose max-w-none rounded-md border border-neutral-200 p-3" dangerouslySetInnerHTML={{ __html: preview }} />
+				<div className="prose max-w-none rounded-md border border-neutral-200 bg-white p-3" dangerouslySetInnerHTML={{ __html: preview }} />
 			)}
-			{error && <p className="text-sm text-red-700">{error}</p>}
+			{error && (
+				<p className="text-sm text-red-700" role="alert">
+					{error}
+				</p>
+			)}
 		</div>
+	);
+}
+
+function SeoInput({ values, set, error }: { values: Values; set: Props['set']; error?: string }) {
+	const title = String(values.seoTitle ?? '');
+	const description = String(values.seoDescription ?? '');
+	const count = (n: number, max: number) => <span className={n > max ? 'text-red-700' : 'text-neutral-500'}>{n}/{max}</span>;
+	return (
+		<fieldset className="space-y-2 rounded-md border border-neutral-200 p-3">
+			<legend className="px-1 text-sm font-medium">Search and sharing</legend>
+			<p className="text-xs text-neutral-500">Leave empty to use the title and summary.</p>
+			<label htmlFor="field-seoTitle" className="flex justify-between text-sm">
+				SEO title {count(title.length, 70)}
+			</label>
+			<input id="field-seoTitle" className={input} value={title} maxLength={70} onChange={(e) => set({ seoTitle: e.target.value })} />
+			<label htmlFor="field-seoDescription" className="flex justify-between text-sm">
+				SEO description {count(description.length, 160)}
+			</label>
+			<textarea id="field-seoDescription" className={input} rows={2} value={description} maxLength={160} onChange={(e) => set({ seoDescription: e.target.value })} />
+			{error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+		</fieldset>
 	);
 }
 
@@ -267,7 +341,7 @@ function LinksInput({ field, value, set, error }: { field: FieldDef; value: { la
 function PublishInput({ values, set, error }: { values: Values; set: Props['set']; error?: string }) {
 	const state = publishState(values.status, values.publishedAt);
 	return (
-		<fieldset className="space-y-2 rounded-md border border-neutral-200 p-3">
+		<fieldset className="space-y-2 rounded-md border border-neutral-200 p-3" aria-describedby={error ? 'publish-error' : undefined}>
 			<legend className="px-1 text-sm font-medium">Publishing</legend>
 			<div className="flex gap-4 text-sm">
 				{(['draft', 'published'] as const).map((status) => (
@@ -290,7 +364,7 @@ function PublishInput({ values, set, error }: { values: Values; set: Props['set'
 			<p className="text-xs text-neutral-500">
 				{state === 'scheduled' ? 'Scheduled: goes live on this date.' : 'Leave empty to use the time you publish.'}
 			</p>
-			{error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+			{error && <p id="publish-error" className="text-sm text-red-700" role="alert">{error}</p>}
 		</fieldset>
 	);
 }

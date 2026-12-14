@@ -141,3 +141,28 @@ test('gallery adds images from the picker and sends their ids', async () => {
 	fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 	await waitFor(() => expect(calls.at(-1)).toMatchObject({ method: 'PUT', body: { galleryIds: [2] } }));
 });
+
+test('case study editor sends sections and SEO', async () => {
+	handler = (method, path) => {
+		if (path === '/projects') return { status: 200, body: { data: [{ id: 4, title: 'Shop' }] } };
+		if (method === 'POST') return { status: 201, body: { data: { id: 9 } } };
+		return { status: 200, body: { data: [] } };
+	};
+	at('/case-studies/new');
+	const project = (await screen.findByLabelText(/^Project/)) as HTMLSelectElement;
+	await screen.findByRole('option', { name: 'Shop' });
+	fireEvent.change(project, { target: { value: '4' } });
+	fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Shop story' } });
+	fireEvent.change(screen.getByLabelText('Results'), { target: { value: 'It *works*' } });
+	fireEvent.change(screen.getByLabelText(/SEO title/), { target: { value: 'Short' } });
+	fireEvent.click(screen.getByRole('button', { name: 'Create' }));
+	await waitFor(() =>
+		expect(calls.find((c) => c.method === 'POST')?.body).toMatchObject({
+			projectId: 4,
+			slug: 'shop-story',
+			sections: { results: 'It *works*' },
+			seoTitle: 'Short',
+			seoDescription: '',
+		}),
+	);
+});

@@ -5,6 +5,7 @@ import { api } from './api';
 const nav = [
 	['/', 'Dashboard'],
 	['/projects', 'Projects'],
+	['/case-studies', 'Case studies'],
 	['/experience', 'Experience'],
 	['/skills', 'Skills'],
 	['/posts', 'Posts'],

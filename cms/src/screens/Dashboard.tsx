@@ -29,7 +29,7 @@ export function Dashboard() {
 	const cards: [string, string, string][] = [
 		['Projects', '/projects', describe(stats.projects)],
 		['Posts', '/posts', describe(stats.posts)],
-		['Case studies', '', describe(stats.caseStudies)],
+		['Case studies', '/case-studies', describe(stats.caseStudies)],
 		['Experience', '/experience', `${stats.experience} entries`],
 		['Skills', '/skills', `${stats.skills} skills`],
 	];

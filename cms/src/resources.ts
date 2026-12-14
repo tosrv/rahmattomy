@@ -38,6 +38,7 @@ export const resources: Record<string, Resource> = {
 			{ kind: 'gallery', name: 'galleryIds', label: 'Gallery' },
 			{ kind: 'checkbox', name: 'featured', label: 'Show on the home page' },
 			{ kind: 'publish', name: 'publish', label: 'Publishing' },
+			{ kind: 'seo', name: 'seo', label: 'Search and sharing' },
 		],
 	},
 	experience: {
@@ -76,6 +77,25 @@ export const resources: Record<string, Resource> = {
 			{ kind: 'text', name: 'label', label: 'Label', max: 60 },
 		],
 	},
+	'case-studies': {
+		path: '/case-studies',
+		title: 'Case studies',
+		singular: 'case study',
+		columns: [
+			{ label: 'Title', value: (r) => s(r.title) },
+			{ label: 'Updated', value: (r) => day(r.updatedAt) },
+		],
+		fields: [
+			{ kind: 'project', name: 'projectId', label: 'Project', required: true, hint: 'The case study is only public while this project is public.' },
+			{ kind: 'text', name: 'title', label: 'Title', required: true, max: 160 },
+			{ kind: 'slug', name: 'slug', label: 'Slug', from: 'title', required: true, hint: 'Used in the address: /case-studies/slug/' },
+			{ kind: 'textarea', name: 'summary', label: 'Summary', required: true, max: 1000 },
+			{ kind: 'media', name: 'coverId', label: 'Cover image', hint: 'Without one, the project thumbnail is used.' },
+			{ kind: 'sections', name: 'sections', label: 'Sections' },
+			{ kind: 'publish', name: 'publish', label: 'Publishing' },
+			{ kind: 'seo', name: 'seo', label: 'Search and sharing' },
+		],
+	},
 	posts: {
 		path: '/posts',
 		title: 'Posts',
@@ -94,6 +114,7 @@ export const resources: Record<string, Resource> = {
 			{ kind: 'tags', name: 'tagIds', label: 'Tags' },
 			{ kind: 'checkbox', name: 'featured', label: 'Featured' },
 			{ kind: 'publish', name: 'publish', label: 'Publishing' },
+			{ kind: 'seo', name: 'seo', label: 'Search and sharing' },
 		],
 	},
 	categories: {
