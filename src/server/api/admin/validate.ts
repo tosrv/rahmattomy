@@ -109,3 +109,24 @@ export const profileInput = z.object({
 	socialLinks: z.array(z.object({ label: required(40), href: link })).max(10, 'At most 10 links').default([]),
 });
 export type ProfileInput = z.output<typeof profileInput>;
+
+export const postInput = z.object({
+	title: required(160),
+	slug,
+	excerpt: text(300).default(''),
+	markdown: text(100_000).default(''),
+	coverId: optionalId,
+	categoryId: optionalId,
+	tagIds: z.array(id).max(20, 'At most 20 tags').default([]),
+	featured: z.boolean().default(false),
+	...publishing,
+});
+export type PostInput = z.output<typeof postInput>;
+
+export const categoryInput = z.object({ name: required(60), slug, kind: z.enum(['project', 'post']) });
+export type CategoryInput = z.output<typeof categoryInput>;
+
+export const tagInput = z.object({ name: required(60), slug });
+export type TagInput = z.output<typeof tagInput>;
+
+export const previewInput = z.object({ markdown: text(100_000) });

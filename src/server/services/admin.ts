@@ -1,9 +1,11 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
 import { renderMarkdown } from '../../lib/markdown';
-import type { ExperienceInput, ProfileInput, ProjectInput, SkillInput } from '../api/admin/validate';
+import type { CategoryInput, ExperienceInput, ProfileInput, ProjectInput, SkillInput, TagInput } from '../api/admin/validate';
+import { createPostsAdmin } from './admin-posts';
+import { getStats } from './admin-stats';
 import { guard, notFound } from './admin-errors';
 
 type Table = SQLiteTable & { id: SQLiteColumn; sortOrder?: SQLiteColumn };
@@ -65,6 +67,11 @@ export function createAdmin(db: Db, now: () => Date) {
 			descriptionHtml: renderMarkdown(input.description),
 		})),
 		skills: crud<SkillInput>(db, schema.skills),
+		posts: createPostsAdmin(db, stamp),
+		categories: crud<CategoryInput>(db, schema.categories),
+		tags: crud<TagInput>(db, schema.tags),
+		media: () => db.select().from(schema.media).orderBy(desc(schema.media.id)),
+		stats: () => getStats(db, now()),
 		profile: {
 			async get() {
 				const [row] = await db.select().from(schema.profile).where(eq(schema.profile.id, 1));

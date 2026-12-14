@@ -4,7 +4,18 @@ import { createAdmin } from '../../services/admin';
 import { verifyAccess } from '../../auth/access';
 import { ApiError } from '../errors';
 import { mountResource } from './resource';
-import { experienceInput, parseBody, profileInput, projectInput, skillInput } from './validate';
+import { renderMarkdown } from '../../../lib/markdown';
+import {
+	categoryInput,
+	experienceInput,
+	parseBody,
+	postInput,
+	previewInput,
+	profileInput,
+	projectInput,
+	skillInput,
+	tagInput,
+} from './validate';
 
 /** Secrets and settings the admin API reads. ADMIN_EMAIL is a secret, so it is not in the generated Env. */
 export type AdminBindings = Env & { ACCESS_TEAM_DOMAIN?: string; ACCESS_AUD?: string; ADMIN_EMAIL?: string };
@@ -43,6 +54,12 @@ export function createAdminApi({ devBypass }: AdminOptions) {
 	mountResource(admin, '/projects', projectInput, (c) => adminFor(c).projects);
 	mountResource(admin, '/experience', experienceInput, (c) => adminFor(c).experience);
 	mountResource(admin, '/skills', skillInput, (c) => adminFor(c).skills);
+	mountResource(admin, '/posts', postInput, (c) => adminFor(c).posts);
+	mountResource(admin, '/categories', categoryInput, (c) => adminFor(c).categories);
+	mountResource(admin, '/tags', tagInput, (c) => adminFor(c).tags);
+	admin.get('/media', async (c) => c.json({ data: await adminFor(c).media() }));
+	admin.get('/stats', async (c) => c.json({ data: await adminFor(c).stats() }));
+	admin.post('/preview', async (c) => c.json({ data: { html: renderMarkdown((await parseBody(c, previewInput)).markdown) } }));
 	admin.get('/profile', async (c) => c.json({ data: await adminFor(c).profile.get() }));
 	admin.put('/profile', async (c) => c.json({ data: await adminFor(c).profile.save(await parseBody(c, profileInput)) }));
 
