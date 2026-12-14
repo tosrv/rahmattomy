@@ -105,3 +105,24 @@ test('saving without SEO fields keeps the stored SEO', async () => {
 	const res = await admin.put(`/api/admin/projects/${id}`, project({ title: 'Renamed' }));
 	expect(res.body.data).toMatchObject({ title: 'Renamed', seoTitle: 'SEO T', seoDescription: 'SEO D' });
 });
+
+test('gallery images are saved in order, replaced on update, and shown publicly', async () => {
+	const [a, b] = [await admin.addMedia('/media/aaaaaaaa.webp'), await admin.addMedia('/media/bbbbbbbb.webp')];
+	const created = await admin.post('/api/admin/projects', project({ galleryIds: [b, a], status: 'published' }));
+	expect(created.body.data.galleryIds).toEqual([b, a]);
+	const { id } = created.body.data;
+	expect((await admin.get(`/api/admin/projects/${id}`)).body.data.galleryIds).toEqual([b, a]);
+
+	const pub = await admin.get('/api/public/projects/shop');
+	expect(pub.body.data.gallery.map((g: { src: string }) => g.src)).toEqual(['/media/bbbbbbbb.webp', '/media/aaaaaaaa.webp']);
+
+	expect((await admin.put(`/api/admin/projects/${id}`, project({ galleryIds: [a], status: 'published' }))).body.data.galleryIds).toEqual([a]);
+	// Leaving galleryIds out keeps the gallery.
+	expect((await admin.put(`/api/admin/projects/${id}`, project({ status: 'published' }))).body.data.galleryIds).toEqual([a]);
+});
+
+test('unknown gallery media is 422', async () => {
+	const res = await admin.post('/api/admin/projects', project({ galleryIds: [999] }));
+	expect(res.status).toBe(422);
+	expect(res.body.error.fields).toEqual({ galleryIds: 'Unknown image' });
+});

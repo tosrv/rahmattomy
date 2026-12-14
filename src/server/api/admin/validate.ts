@@ -78,6 +78,7 @@ export const projectInput = z.object({
 	liveUrl: optionalLink,
 	repoUrl: optionalLink,
 	featured: z.boolean().default(false),
+	galleryIds: z.array(id).max(20, 'At most 20 images').optional(),
 	...publishing,
 });
 export type ProjectInput = z.output<typeof projectInput>;

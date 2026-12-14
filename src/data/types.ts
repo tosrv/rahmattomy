@@ -21,6 +21,13 @@ export interface Profile {
 	socialLinks: Link[];
 }
 
+export interface GalleryImage {
+	src: string;
+	alt: string;
+	width?: number;
+	height?: number;
+}
+
 export interface Project {
 	slug: string;
 	title: string;

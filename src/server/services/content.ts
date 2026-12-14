@@ -4,13 +4,14 @@ import {
 	caseStudySections,
 	type CaseStudy,
 	type Experience,
+	type GalleryImage,
 	type Post,
 	type Profile,
 	type Project,
 	type SkillGroup,
 } from '../../data/types';
 import type { Db } from '../db/client';
-import { caseStudies, categories, experiences, media, posts, postTags, profile, projects, skills, tags } from '../db/schema';
+import { caseStudies, categories, experiences, media, posts, postTags, profile, projectImages, projects, skills, tags } from '../db/schema';
 
 const thumbnail = alias(media, 'thumbnail');
 const preview = alias(media, 'preview');
@@ -137,7 +138,20 @@ export function createContent(db: Db, now: () => Date) {
 
 		getProjects: () => findProjects(),
 		getFeaturedProjects: () => findProjects(eq(projects.featured, true)),
-		getProject: async (slug: string): Promise<Project | undefined> => (await findProjects(eq(projects.slug, slug)))[0],
+		async getProject(slug: string): Promise<(Project & { gallery: GalleryImage[] }) | undefined> {
+			const [[project], gallery] = await Promise.all([
+				findProjects(eq(projects.slug, slug)),
+				db
+					.select({ src: media.path, alt: media.alt, width: media.width, height: media.height })
+					.from(projectImages)
+					.innerJoin(projects, eq(projects.id, projectImages.projectId))
+					.innerJoin(media, eq(media.id, projectImages.mediaId))
+					.where(eq(projects.slug, slug))
+					.orderBy(asc(projectImages.sortOrder), asc(projectImages.id)),
+			]);
+			if (!project) return undefined;
+			return { ...project, gallery: gallery.map((g) => ({ src: g.src, alt: g.alt, width: g.width ?? undefined, height: g.height ?? undefined })) };
+		},
 
 		getCaseStudies: () => findCaseStudies(),
 		getCaseStudy: async (slug: string): Promise<CaseStudy | undefined> =>

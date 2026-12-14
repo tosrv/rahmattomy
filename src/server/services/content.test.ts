@@ -98,6 +98,7 @@ describe('projects', () => {
 			featured: false,
 			publishedAt: past,
 			seo: { title: 'a', description: 'a description' },
+			gallery: [],
 		});
 	});
 

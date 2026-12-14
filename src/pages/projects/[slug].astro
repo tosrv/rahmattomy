@@ -33,6 +33,18 @@ if (!project) return new Response(null, { status: 404 });
 		{project.image && (
 			<img id="preview" src={project.image} data-animated={project.preview} alt={`${project.title} in use`} class="mt-12 aspect-video w-full rounded-2xl border border-neutral-200 bg-neutral-100 object-cover" />
 		)}
+		{project.gallery.length > 0 && (
+			<section aria-labelledby="gallery" class="mt-12">
+				<h2 id="gallery" class="sr-only">Screenshots</h2>
+				<ul class="grid gap-6 sm:grid-cols-2">
+					{project.gallery.map((image) => (
+						<li>
+							<img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" class="h-auto w-full rounded-2xl border border-neutral-200 bg-neutral-100" />
+						</li>
+					))}
+				</ul>
+			</section>
+		)}
 		<dl class="mt-12 grid gap-8 border-t border-neutral-200 pt-8 sm:grid-cols-[auto_auto_1fr] sm:gap-16">
 			{project.category && (
 				<div>

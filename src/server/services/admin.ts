@@ -3,8 +3,9 @@ import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
 import { renderMarkdown } from '../../lib/markdown';
-import type { CaseStudyInput, CategoryInput, ExperienceInput, ProfileInput, ProjectInput, SkillInput, TagInput } from '../api/admin/validate';
+import type { CaseStudyInput, CategoryInput, ExperienceInput, ProfileInput, SkillInput, TagInput } from '../api/admin/validate';
 import { createPostsAdmin } from './admin-posts';
+import { createProjectsAdmin } from './admin-projects';
 import { getStats } from './admin-stats';
 import { guard, notFound } from './admin-errors';
 
@@ -66,7 +67,7 @@ export const stampPublished =
 export function createAdmin(db: Db, now: () => Date) {
 	const stamp = stampPublished(now);
 	return {
-		projects: crud<ProjectInput>(db, schema.projects, stamp),
+		projects: createProjectsAdmin(db, stamp),
 		experience: crud<ExperienceInput>(db, schema.experiences, (input) => ({
 			...input,
 			descriptionHtml: renderMarkdown(input.description),
