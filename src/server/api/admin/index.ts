@@ -1,11 +1,17 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
+import { createDb } from '../../db/client';
+import { createAdmin } from '../../services/admin';
 import { verifyAccess } from '../../auth/access';
 import { ApiError } from '../errors';
+import { mountResource } from './resource';
+import { projectInput } from './validate';
 
 /** Secrets and settings the admin API reads. ADMIN_EMAIL is a secret, so it is not in the generated Env. */
 export type AdminBindings = Env & { ACCESS_TEAM_DOMAIN?: string; ACCESS_AUD?: string; ADMIN_EMAIL?: string };
 export type AdminEnv = { Bindings: AdminBindings; Variables: { email: string } };
 export type AdminOptions = { devBypass: boolean };
+
+export const adminFor = (c: Context<AdminEnv>) => createAdmin(createDb(c.env.DB), () => new Date());
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -33,6 +39,8 @@ export function createAdminApi({ devBypass }: AdminOptions) {
 	});
 
 	admin.get('/me', (c) => c.json({ data: { email: c.get('email') } }));
+
+	mountResource(admin, '/projects', projectInput, (c) => adminFor(c).projects);
 
 	return admin;
 }

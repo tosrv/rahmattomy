@@ -7,7 +7,10 @@ const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
 const base = {
 	id: integer('id').primaryKey({ autoIncrement: true }),
 	createdAt: text('created_at').notNull().default(now),
-	updatedAt: text('updated_at').notNull().default(now),
+	updatedAt: text('updated_at')
+		.notNull()
+		.default(now)
+		.$onUpdate(() => new Date().toISOString()),
 };
 
 // Dates must come from toISOString(): they are compared as text.
