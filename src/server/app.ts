@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { createAdminApi, type AdminOptions } from './api/admin';
 import { ApiError } from './api/errors';
+import { mediaRoutes } from './api/media';
 import { publicApi } from './api/public';
 
 /** Renders a page with Astro. Injected because Astro's handler only loads in the Workers runtime. */
@@ -28,6 +29,8 @@ export function createApp(renderSite: RenderSite, options: AdminOptions = { devB
 	app.route('/api/public', publicApi);
 	app.route('/api/admin', createAdminApi(options));
 	app.all('/api/*', (c) => c.notFound());
+	app.route('/media', mediaRoutes);
+	app.all('/media/*', (c) => c.text('Not found', 404));
 
 	// Existing CMS files are served before the Worker runs, so only unmatched paths reach this.
 	app.get('/admin/*', (c) => {

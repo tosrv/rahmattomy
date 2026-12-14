@@ -19,24 +19,35 @@ export function useAdmin() {
 		}
 	});
 
-	const call = async (method: string, path: string, body?: unknown) => {
-		const env = { SITE_ENV: 'staging', DB: state.testDb.d1 } as unknown as Env;
-		const init: RequestInit = { method, headers: { Origin: 'https://example.com', 'Content-Type': 'application/json' } };
-		if (body !== undefined) init.body = JSON.stringify(body);
+	const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+		const env = { SITE_ENV: 'staging', DB: state.testDb.d1, MEDIA: state.testDb.media } as unknown as Env;
+		const isForm = body instanceof FormData;
+		const init: RequestInit = {
+			method,
+			headers: { Origin: 'https://example.com', ...(isForm ? {} : { 'Content-Type': 'application/json' }), ...headers },
+		};
+		if (body !== undefined) init.body = isForm ? body : JSON.stringify(body);
 		const res = await createApp(async () => new Response('site'), { devBypass: true }).fetch(
 			new Request(`https://example.com${path}`, init),
 			env,
 			ctx,
 		);
+		const type = res.headers.get('content-type') ?? '';
+		if (!type.includes('json')) return { status: res.status, body: undefined, res, bytes: new Uint8Array(await res.arrayBuffer()) };
 		const text = await res.text();
-		return { status: res.status, body: text ? JSON.parse(text) : undefined };
+		return { status: res.status, body: text ? JSON.parse(text) : undefined, res };
 	};
 
 	return {
 		get db() {
 			return state.testDb.db;
 		},
-		get: (path: string) => call('GET', path),
+		get media() {
+			return state.testDb.media;
+		},
+		get: (path: string, headers?: Record<string, string>) => call('GET', path, undefined, headers),
+		head: (path: string) => call('HEAD', path),
+		upload: (form: FormData) => call('POST', '/api/admin/media', form),
 		post: (path: string, body: unknown) => call('POST', path, body),
 		put: (path: string, body: unknown) => call('PUT', path, body),
 		del: (path: string) => call('DELETE', path),

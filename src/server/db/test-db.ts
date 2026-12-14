@@ -4,7 +4,7 @@ import { createDb } from './client';
 
 /** A temporary local D1 database with every migration applied. For tests only. */
 export async function createTestDb() {
-	const proxy = await getPlatformProxy<{ DB: D1Database }>({ configPath: 'wrangler.jsonc', persist: false });
+	const proxy = await getPlatformProxy<{ DB: D1Database; MEDIA: R2Bucket }>({ configPath: 'wrangler.jsonc', persist: false });
 	const d1 = proxy.env.DB;
 
 	for (const file of globSync('migrations/*.sql').sort()) {
@@ -13,5 +13,5 @@ export async function createTestDb() {
 		}
 	}
 
-	return { d1, db: createDb(d1), dispose: () => proxy.dispose() };
+	return { d1, db: createDb(d1), media: proxy.env.MEDIA, dispose: () => proxy.dispose() };
 }
