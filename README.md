@@ -115,6 +115,15 @@ On Windows, work inside WSL. Smart App Control blocks tools this branch needs. R
 
 Before deploying a new migration, apply it to staging: `npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc`.
 
+### CMS sign-in
+
+The CMS at `/admin/` and the API under `/api/admin/` are for the owner only. Cloudflare Access signs you in, and the Worker checks the Access token again on every admin request. It needs:
+
+- `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.jsonc`. The AUD is the Application Audience tag in Zero Trust > Access > Applications.
+- The secret `ADMIN_EMAIL`, set with `npx wrangler secret put ADMIN_EMAIL`.
+
+If any of these is missing, every admin request is refused. With `npm run dev`, sign-in is skipped and you act as `dev@localhost`; a built Worker never skips it.
+
 ## Dark Mode
 
 Dark mode is class-based (`.dark` on `<html>`). In `src/styles/global.css` the `neutral-*` and `white` colors are flipped under `.dark`, so components using those colors adapt automatically. For any other color, add a `dark:` variant.
