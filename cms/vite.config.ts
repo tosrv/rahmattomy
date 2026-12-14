@@ -1,11 +1,13 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
 	root: import.meta.dirname,
 	base: '/admin/',
 	plugins: [react(), tailwindcss()],
+	resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 	// Built into Astro's static output, so one deploy covers both apps.
 	build: { outDir: '../dist/client/admin', emptyOutDir: true },
 	server: {

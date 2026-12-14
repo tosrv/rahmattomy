@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "./prose.css";
+/* The CMS has its own styles; keep its classes out of the site CSS. */
+@source not "../../cms";
 @font-face {
   font-family: "Satoshi";
   src: url("/fonts/Satoshi-Regular.woff2") format("woff2");
