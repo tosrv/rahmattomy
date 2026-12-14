@@ -19,6 +19,6 @@
   "vars": {
     "SITE_ENV": "staging",
     "ACCESS_TEAM_DOMAIN": "falling-union-98e3.cloudflareaccess.com",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "07dd51a944aba6fae0c95c962ecc32ec36c2059dcd6a43ba3d1093d2ccd705cc"
   }
 }
