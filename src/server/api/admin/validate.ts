@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import { z } from 'zod';
+import { caseStudySections, type SectionKey } from '../../../data/types';
 import { ApiError } from '../errors';
 
 const MAX_BODY = 512 * 1024;
@@ -132,3 +133,19 @@ export type TagInput = z.output<typeof tagInput>;
 export const previewInput = z.object({ markdown: text(100_000) });
 
 export const altInput = z.object({ alt: text(300).default('') });
+
+const sectionShape = Object.fromEntries(caseStudySections.map(([key]) => [key, text(20_000).optional()])) as Record<
+	SectionKey,
+	z.ZodOptional<ReturnType<typeof text>>
+>;
+
+export const caseStudyInput = z.object({
+	projectId: id,
+	title: required(160),
+	slug,
+	summary: required(1000),
+	coverId: optionalId,
+	sections: z.strictObject(sectionShape).default({}),
+	...publishing,
+});
+export type CaseStudyInput = z.output<typeof caseStudyInput>;

@@ -12,6 +12,9 @@ export async function guard<T>(work: Promise<T>, action: 'save' | 'delete' = 'sa
 		return await work;
 	} catch (error) {
 		const text = messages(error);
+		if (/UNIQUE constraint failed: case_studies\.project_id/.test(text)) {
+			throw new ApiError(409, 'conflict', 'This project already has a case study', { projectId: 'This project already has a case study' });
+		}
 		if (/UNIQUE constraint failed: \w+\.slug/.test(text)) {
 			throw new ApiError(409, 'conflict', 'This slug is already used', { slug: 'Already used' });
 		}

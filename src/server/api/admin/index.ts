@@ -8,6 +8,7 @@ import { idParam, mountResource } from './resource';
 import { renderMarkdown } from '../../../lib/markdown';
 import {
 	altInput,
+	caseStudyInput,
 	categoryInput,
 	experienceInput,
 	parseBody,
@@ -56,6 +57,7 @@ export function createAdminApi({ devBypass }: AdminOptions) {
 	mountResource(admin, '/projects', projectInput, (c) => adminFor(c).projects);
 	mountResource(admin, '/experience', experienceInput, (c) => adminFor(c).experience);
 	mountResource(admin, '/skills', skillInput, (c) => adminFor(c).skills);
+	mountResource(admin, '/case-studies', caseStudyInput, (c) => adminFor(c).caseStudies);
 	mountResource(admin, '/posts', postInput, (c) => adminFor(c).posts);
 	mountResource(admin, '/categories', categoryInput, (c) => adminFor(c).categories);
 	mountResource(admin, '/tags', tagInput, (c) => adminFor(c).tags);

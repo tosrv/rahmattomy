@@ -3,7 +3,7 @@ import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
 import { renderMarkdown } from '../../lib/markdown';
-import type { CategoryInput, ExperienceInput, ProfileInput, ProjectInput, SkillInput, TagInput } from '../api/admin/validate';
+import type { CaseStudyInput, CategoryInput, ExperienceInput, ProfileInput, ProjectInput, SkillInput, TagInput } from '../api/admin/validate';
 import { createPostsAdmin } from './admin-posts';
 import { getStats } from './admin-stats';
 import { guard, notFound } from './admin-errors';
@@ -15,27 +15,32 @@ type Row = Record<string, unknown> & { id: number };
  * Create, read, update, delete and reorder for one table.
  * `prepare` turns validated input into column values (renders Markdown, stamps dates).
  */
-export function crud<Input extends object>(db: Db, table: Table, prepare: (input: Input) => object = (input) => input) {
+export function crud<Input extends object>(
+	db: Db,
+	table: Table,
+	prepare: (input: Input) => object = (input) => input,
+	present: (row: Row) => Row = (row) => row,
+) {
 	// Drizzle's generics cannot follow a table chosen at runtime.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const t = table as any;
 	const orderBy = table.sortOrder ? [asc(table.sortOrder), asc(table.id)] : [asc(table.id)];
 
 	return {
-		list: async () => (await db.select().from(t).orderBy(...orderBy)) as Row[],
+		list: async () => ((await db.select().from(t).orderBy(...orderBy)) as Row[]).map(present),
 		async get(id: number) {
 			const [row] = (await db.select().from(t).where(eq(table.id, id))) as Row[];
 			if (!row) throw notFound();
-			return row;
+			return present(row);
 		},
 		async create(input: Input) {
 			const [row] = await guard(db.insert(t).values(prepare(input)).returning() as Promise<Row[]>);
-			return row;
+			return present(row);
 		},
 		async update(id: number, input: Input) {
 			const [row] = await guard(db.update(t).set(prepare(input)).where(eq(table.id, id)).returning() as Promise<Row[]>);
 			if (!row) throw notFound();
-			return row;
+			return present(row);
 		},
 		async remove(id: number) {
 			const rows = await guard(db.delete(t).where(eq(table.id, id)).returning({ id: table.id }), 'delete');
@@ -68,6 +73,24 @@ export function createAdmin(db: Db, now: () => Date) {
 		})),
 		skills: crud<SkillInput>(db, schema.skills),
 		posts: createPostsAdmin(db, stamp),
+		caseStudies: crud<CaseStudyInput>(
+			db,
+			schema.caseStudies,
+			({ sections, ...input }) =>
+				stamp({
+					...input,
+					sections: Object.fromEntries(
+						Object.entries(sections)
+							.filter(([, markdown]) => markdown?.trim())
+							.map(([key, markdown]) => [key, { markdown: markdown!, html: renderMarkdown(markdown!) }]),
+					),
+				}),
+			// The CMS edits the Markdown; the rendered HTML stays on the server.
+			({ sections, ...row }) => ({
+				...row,
+				sections: Object.fromEntries(Object.entries(sections as Record<string, { markdown: string }>).map(([key, value]) => [key, value.markdown])),
+			}) as Row,
+		),
 		categories: crud<CategoryInput>(db, schema.categories),
 		tags: crud<TagInput>(db, schema.tags),
 		stats: () => getStats(db, now()),
