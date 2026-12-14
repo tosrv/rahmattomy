@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { MediaItem } from '../media/upload';
 import { api } from '../api';
 import type { Lookups } from './Field';
 import type { FieldDef } from './fields';
@@ -9,7 +10,7 @@ const empty: Lookups = { media: [], categories: [], tags: [] };
 export function useLookups(fields: FieldDef[]) {
 	const [lookups, setLookups] = useState<Lookups>(empty);
 	const needs = (kind: FieldDef['kind']) => fields.some((f) => f.kind === kind);
-	const [media, categories, tags] = [needs('media'), needs('category'), needs('tags')];
+	const [media, categories, tags] = [needs('media') || needs('gallery'), needs('category'), needs('tags')];
 
 	useEffect(() => {
 		let live = true;
@@ -25,5 +26,6 @@ export function useLookups(fields: FieldDef[]) {
 		};
 	}, [media, categories, tags]);
 
-	return lookups;
+	const addMedia = useCallback((item: MediaItem) => setLookups((l) => ({ ...l, media: [item, ...l.media] })), []);
+	return { lookups, addMedia };
 }

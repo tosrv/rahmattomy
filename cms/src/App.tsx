@@ -4,6 +4,7 @@ import { ResourceList } from './form/ResourceList';
 import { Layout } from './Layout';
 import { profileFields, resources } from './resources';
 import { Dashboard } from './screens/Dashboard';
+import { MediaLibrary } from './screens/MediaLibrary';
 
 function List() {
 	const resource = resources[useParams().resource ?? ''];
@@ -33,6 +34,7 @@ export function App() {
 			<Route element={<Layout />}>
 				<Route index element={<Dashboard />} />
 				<Route path="profile" element={<ResourceForm path="/profile" title="Profile" fields={profileFields} single />} />
+				<Route path="media" element={<MediaLibrary />} />
 				<Route path=":resource" element={<List />} />
 				<Route path=":resource/:id" element={<Edit />} />
 				<Route path="*" element={<Navigate to="/" replace />} />

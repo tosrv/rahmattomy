@@ -26,7 +26,7 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 	const [saved, setSaved] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [slugEdited, setSlugEdited] = useState(!isNew);
-	const lookups = useLookups(fields);
+	const { lookups, addMedia } = useLookups(fields);
 	const itemPath = single ? path : `${path}/${id}`;
 
 	useEffect(() => {
@@ -113,6 +113,7 @@ export function ResourceForm({ path, title, fields, id, single, backTo }: Props)
 					set={set}
 					error={errorFor(field, errors)}
 					lookups={lookups}
+					addMedia={addMedia}
 					onSlugEdited={() => setSlugEdited(true)}
 				/>
 			))}

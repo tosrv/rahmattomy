@@ -8,6 +8,7 @@ const nav = [
 	['/experience', 'Experience'],
 	['/skills', 'Skills'],
 	['/posts', 'Posts'],
+	['/media', 'Media'],
 	['/categories', 'Categories'],
 	['/tags', 'Tags'],
 	['/profile', 'Profile'],

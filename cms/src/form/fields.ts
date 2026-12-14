@@ -8,7 +8,7 @@ export type FieldDef =
 	| (Base & { kind: 'textarea'; max?: number; rows?: number })
 	| (Base & { kind: 'markdown' })
 	| (Base & { kind: 'slug'; from: string })
-	| (Base & { kind: 'number' | 'month' | 'list' | 'checkbox' | 'media' | 'tags' | 'links' | 'publish' })
+	| (Base & { kind: 'number' | 'month' | 'list' | 'checkbox' | 'media' | 'gallery' | 'tags' | 'links' | 'publish' })
 	| (Base & { kind: 'category'; categoryKind: 'project' | 'post' })
 	| (Base & { kind: 'select'; options: { value: string; label: string }[] });
 
@@ -37,7 +37,7 @@ export function toApi(fields: FieldDef[], values: Values): Values {
 		else if (field.kind === 'number') body[field.name] = value === '' || value == null ? null : Number(value);
 		else if (field.kind === 'checkbox') body[field.name] = Boolean(value);
 		else if (field.kind === 'media' || field.kind === 'category') body[field.name] = value ?? null;
-		else if (field.kind === 'tags' || field.kind === 'links') body[field.name] = value ?? [];
+		else if (field.kind === 'tags' || field.kind === 'links' || field.kind === 'gallery') body[field.name] = value ?? [];
 		else body[field.name] = value ?? '';
 	}
 	return body;
@@ -50,7 +50,7 @@ export function blank(fields: FieldDef[]): Values {
 		if (field.kind === 'publish') Object.assign(values, { status: 'draft', publishedAt: null });
 		else if (field.kind === 'checkbox') values[field.name] = false;
 		else if (field.kind === 'media' || field.kind === 'category') values[field.name] = null;
-		else if (field.kind === 'tags' || field.kind === 'links') values[field.name] = [];
+		else if (field.kind === 'tags' || field.kind === 'links' || field.kind === 'gallery') values[field.name] = [];
 		else if (field.kind === 'select') values[field.name] = field.options[0]?.value ?? '';
 		else values[field.name] = '';
 	}

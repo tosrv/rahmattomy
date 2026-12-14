@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './App';
@@ -13,7 +13,7 @@ beforeEach(() => {
 	vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
 		const method = init.method ?? 'GET';
 		const path = url.replace('/api/admin', '');
-		const body = init.body ? JSON.parse(String(init.body)) : undefined;
+		const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body;
 		calls.push({ method, path, body });
 		if (path === '/me') return Response.json({ data: { email: 'me@example.com' } });
 		const res = handler(method, path, body);
@@ -99,4 +99,45 @@ test('profile starts empty when none exists', async () => {
 	at('/profile');
 	expect(((await screen.findByLabelText(/^Name/)) as HTMLInputElement).value).toBe('');
 	expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+});
+
+const img = (id: number, over = {}) => ({ id, path: `/media/img${id}aaaaaa.webp`, filename: `f${id}.webp`, alt: `alt ${id}`, width: 10, height: 10, size: 2048, mimeType: 'image/webp', ...over });
+
+test('media library shows the in-use message when delete is refused', async () => {
+	vi.spyOn(window, 'confirm').mockReturnValue(true);
+	handler = (method) =>
+		method === 'DELETE'
+			? { status: 409, body: { error: { code: 'in_use', message: 'Still used by other content' } } }
+			: { status: 200, body: { data: [img(1)] } };
+	at('/media');
+	fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+	expect(await screen.findByText('Still used by other content')).toBeTruthy();
+	expect(screen.getByAltText('alt 1')).toBeTruthy();
+});
+
+test('media library uploads a file and lists it first', async () => {
+	handler = (method) => (method === 'POST' ? { status: 201, body: { data: img(2) } } : { status: 200, body: { data: [img(1)] } });
+	at('/media');
+	await screen.findByAltText('alt 1');
+	const input = screen.getByLabelText('Upload images') as HTMLInputElement;
+	fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], 'new.gif', { type: 'image/gif' })] } });
+	await waitFor(() => expect(screen.getAllByRole('img').map((i) => i.getAttribute('alt'))).toEqual(['alt 2', 'alt 1']));
+	expect(calls.find((c) => c.method === 'POST')!.path).toBe('/media');
+});
+
+test('gallery adds images from the picker and sends their ids', async () => {
+	HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+	HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; };
+	handler = (method, path) => {
+		if (path === '/media') return { status: 200, body: { data: [img(1), img(2)] } };
+		if (method === 'PUT') return { status: 200, body: { data: { id: 3, title: 'P', slug: 'p', tech: [], galleryIds: [2] } } };
+		if (path === '/projects/3') return { status: 200, body: { data: { id: 3, title: 'P', slug: 'p', tech: [], galleryIds: [] } } };
+		return { status: 200, body: { data: [] } };
+	};
+	at('/projects/3');
+	fireEvent.click(await screen.findByRole('button', { name: 'Add image' }));
+	await waitFor(() => expect(document.querySelector('dialog[open]')).toBeTruthy());
+	fireEvent.click(await within(document.querySelector<HTMLElement>('dialog[open]')!).findByRole('button', { name: 'alt 2' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+	await waitFor(() => expect(calls.at(-1)).toMatchObject({ method: 'PUT', body: { galleryIds: [2] } }));
 });

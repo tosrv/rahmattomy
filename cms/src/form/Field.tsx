@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { api } from '../api';
+import { MediaPicker, Thumb } from '../media/MediaPicker';
+import type { MediaItem } from '../media/upload';
 import { fromLocalInput, publishState, toLocalInput } from './convert';
 import type { FieldDef, Values } from './fields';
 
 export type Lookups = {
-	media: { id: number; path: string; alt: string }[];
+	media: MediaItem[];
 	categories: { id: number; name: string; kind: string }[];
 	tags: { id: number; name: string }[];
 };
@@ -15,6 +17,7 @@ type Props = {
 	set: (patch: Values) => void;
 	error?: string;
 	lookups: Lookups;
+	addMedia?: (item: MediaItem) => void;
 	onSlugEdited?: () => void;
 };
 
@@ -40,7 +43,7 @@ function Wrapper({ field, error, children }: { field: FieldDef; error?: string; 
 	);
 }
 
-export function Field({ field, values, set, error, lookups, onSlugEdited }: Props) {
+export function Field({ field, values, set, error, lookups, addMedia = () => {}, onSlugEdited }: Props) {
 	const id = `field-${field.name}`;
 	const value = values[field.name];
 	const a11y = { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': error ? `${id}-error` : undefined };
@@ -101,12 +104,60 @@ export function Field({ field, values, set, error, lookups, onSlugEdited }: Prop
 					</select>
 				</Wrapper>
 			);
-		case 'media':
+		case 'media': {
+			const selected = lookups.media.find((m) => m.id === value);
+			return (
+				<fieldset className="space-y-2">
+					<legend className="text-sm font-medium">{field.label}</legend>
+					<div className="flex items-center gap-3">
+						<Thumb item={selected} />
+						{value != null && !selected && <span className="text-sm text-neutral-500">Image #{String(value)}</span>}
+						<MediaPicker label={value == null ? 'Choose image' : 'Change'} media={lookups.media} onAdd={addMedia} onPick={(item) => set({ [field.name]: item.id })} />
+						{value != null && (
+							<button type="button" className="text-sm text-red-700" onClick={() => set({ [field.name]: null })}>
+								Remove
+							</button>
+						)}
+					</div>
+					{error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+				</fieldset>
+			);
+		}
+		case 'gallery': {
+			const ids = (value as number[]) ?? [];
+			const move = (i: number, by: number) => {
+				const next = [...ids];
+				[next[i], next[i + by]] = [next[i + by], next[i]];
+				set({ [field.name]: next });
+			};
+			return (
+				<fieldset className="space-y-2">
+					<legend className="text-sm font-medium">{field.label}</legend>
+					{ids.length === 0 && <p className="text-sm text-neutral-500">No images in the gallery.</p>}
+					<ol className="space-y-2">
+						{ids.map((id, i) => {
+							const item = lookups.media.find((m) => m.id === id);
+							const name = item?.alt || item?.filename || `image ${i + 1}`;
+							return (
+								<li key={id} className="flex items-center gap-3">
+									<Thumb item={item} />
+									<span className="flex-1 truncate text-sm">{name}</span>
+									<button type="button" disabled={i === 0} onClick={() => move(i, -1)} className="px-2 disabled:opacity-30" aria-label={`Move ${name} up`}>↑</button>
+									<button type="button" disabled={i === ids.length - 1} onClick={() => move(i, 1)} className="px-2 disabled:opacity-30" aria-label={`Move ${name} down`}>↓</button>
+									<button type="button" className="text-sm text-red-700" onClick={() => set({ [field.name]: ids.filter((x) => x !== id) })}>
+										Remove
+									</button>
+								</li>
+							);
+						})}
+					</ol>
+					<MediaPicker label="Add image" media={lookups.media} onAdd={addMedia} onPick={(item) => !ids.includes(item.id) && set({ [field.name]: [...ids, item.id] })} />
+					{error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+				</fieldset>
+			);
+		}
 		case 'category': {
-			const options =
-				field.kind === 'media'
-					? lookups.media.map((m) => ({ id: m.id, label: m.path }))
-					: lookups.categories.filter((c) => field.kind === 'category' && c.kind === field.categoryKind).map((c) => ({ id: c.id, label: c.name }));
+			const options = lookups.categories.filter((c) => c.kind === field.categoryKind).map((c) => ({ id: c.id, label: c.name }));
 			return (
 				<Wrapper field={field} error={error}>
 					<select

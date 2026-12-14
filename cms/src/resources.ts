@@ -35,6 +35,7 @@ export const resources: Record<string, Resource> = {
 			{ kind: 'url', name: 'repoUrl', label: 'Repository', hint: 'https:// address' },
 			{ kind: 'media', name: 'thumbnailId', label: 'Thumbnail' },
 			{ kind: 'media', name: 'previewId', label: 'Animated preview' },
+			{ kind: 'gallery', name: 'galleryIds', label: 'Gallery' },
 			{ kind: 'checkbox', name: 'featured', label: 'Show on the home page' },
 			{ kind: 'publish', name: 'publish', label: 'Publishing' },
 		],
