@@ -75,14 +75,14 @@ test('server field errors show under their fields', async () => {
 
 test('editing loads the item and saves it', async () => {
 	const row = { id: 5, position: 'Dev', company: 'Acme', employmentType: null, location: 'Jakarta', startMonth: '2024-01', endMonth: null, description: 'x', tech: ['Go', 'SQL'] };
-	handler = (method, _path, body) => ({ status: 200, body: { data: method === 'PUT' ? { ...row, ...(body as object) } : row } });
+	handler = (method, path, body) => ({ status: 200, body: { data: method === 'PUT' ? { ...row, ...(body as object) } : path === '/experience' ? [row] : row } });
 	at('/experience/5');
 	const tech = (await screen.findByLabelText(/^Tech/)) as HTMLInputElement;
 	expect(tech.value).toBe('Go, SQL');
 	fireEvent.change(tech, { target: { value: 'Go, Rust' } });
 	fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 	expect(await screen.findByText('Saved.')).toBeTruthy();
-	expect(calls.at(-1)).toMatchObject({ method: 'PUT', path: '/experience/5', body: { tech: ['Go', 'Rust'], endMonth: '' } });
+	expect(calls.find((c) => c.method === 'PUT')).toMatchObject({ path: '/experience/5', body: { tech: ['Go', 'Rust'], endMonth: '' } });
 });
 
 test('list shows status and reorders', async () => {
@@ -152,7 +152,13 @@ test('case study editor sends sections and SEO', async () => {
 	await screen.findByRole('option', { name: 'Shop' });
 	fireEvent.change(project, { target: { value: '4' } });
 	fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: 'Shop story' } });
-	fireEvent.change(screen.getByLabelText('Results'), { target: { value: 'It *works*' } });
+	expect(screen.queryByRole('textbox', { name: 'Results' })).toBeNull();
+	const toggle = screen.getByRole('button', { name: /^Results/ });
+	fireEvent.click(toggle);
+	fireEvent.change(screen.getByRole('textbox', { name: 'Results' }), { target: { value: 'It *works*' } });
+	// Closing a section hides it but keeps its text.
+	fireEvent.click(toggle);
+	expect(screen.queryByRole('textbox', { name: 'Results' })).toBeNull();
 	fireEvent.change(screen.getByLabelText(/SEO title/), { target: { value: 'Short' } });
 	fireEvent.click(screen.getByRole('button', { name: 'Create' }));
 	await waitFor(() =>
@@ -194,4 +200,62 @@ test('confirming delete removes the item and returns to the list', async () => {
 	fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
 	await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.path === '/skills/4')).toBe(true));
 	expect(await screen.findByRole('heading', { name: 'Skills' })).toBeTruthy();
+});
+
+const skillsApi = () => {
+	const rows = [{ id: 4, name: 'Go', category: 'Backend', label: null as string | null }];
+	handler = (method, path, body) => {
+		if (method === 'POST') {
+			const row = { id: 5, ...(body as { name: string; category: string; label: string }) };
+			rows.push(row);
+			return { status: 201, body: { data: row } };
+		}
+		return { status: 200, body: { data: path === '/skills' ? [...rows] : rows.find((r) => path === `/skills/${r.id}`) } };
+	};
+};
+
+test('short forms open in a drawer over the list, which refreshes after saving', async () => {
+	skillsApi();
+	at('/skills');
+	await screen.findByRole('link', { name: 'Go' });
+	fireEvent.click(screen.getByRole('link', { name: 'New skill' }));
+	const drawer = await screen.findByRole('dialog', { name: 'New skill' });
+	expect(screen.getByText('Go')).toBeTruthy();
+	fireEvent.change(within(drawer).getByLabelText(/^Name/), { target: { value: 'Rust' } });
+	fireEvent.change(within(drawer).getByLabelText(/^Group/), { target: { value: 'Backend' } });
+	fireEvent.click(within(drawer).getByRole('button', { name: 'Create' }));
+	expect(await screen.findByRole('link', { name: 'Rust' })).toBeTruthy();
+	expect(screen.queryByRole('dialog')).toBeNull();
+	// Opening it again starts empty.
+	fireEvent.click(screen.getByRole('link', { name: 'New skill' }));
+	expect((within(await screen.findByRole('dialog')).getByLabelText(/^Name/) as HTMLInputElement).value).toBe('');
+});
+
+test('a drawer closes at once when unchanged, and asks before dropping changes', async () => {
+	skillsApi();
+	at('/skills');
+	fireEvent.click(await screen.findByRole('link', { name: 'Go' }));
+	await screen.findByLabelText(/^Name/);
+	fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+	fireEvent.click(screen.getByRole('link', { name: 'Go' }));
+	fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: 'Golang' } });
+	fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+	fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Keep editing' }));
+	expect((screen.getByLabelText(/^Name/) as HTMLInputElement).value).toBe('Golang');
+	fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+	fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Discard' }));
+	await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+	expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+});
+
+test('a drawer stays open when saving fails', async () => {
+	skillsApi();
+	const ok = handler;
+	handler = (method, path, body) =>
+		method === 'POST' ? { status: 422, body: { error: { code: 'invalid', message: 'Check the fields', fields: { name: 'Required' } } } } : ok(method, path, body);
+	at('/skills/new');
+	fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
+	expect(await within(screen.getByRole('dialog')).findByText('Required')).toBeTruthy();
 });

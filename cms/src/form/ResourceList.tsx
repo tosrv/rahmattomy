@@ -12,11 +12,11 @@ import { publishState, type PublishState } from './convert';
 type Row = Record<string, unknown> & { id: number };
 export type Column = { label: string; value: (row: Row) => string };
 
-type Props = { path: string; title: string; columns: Column[]; orderable?: boolean; newLabel: string; linkTo?: string };
+type Props = { path: string; title: string; columns: Column[]; orderable?: boolean; newLabel: string; linkTo?: string; /** Change it to load the rows again. */ version?: number };
 
 const badge: Record<PublishState, 'secondary' | 'outline' | 'default'> = { draft: 'secondary', scheduled: 'outline', published: 'default' };
 
-export function ResourceList({ path, title, columns, orderable, newLabel, linkTo }: Props) {
+export function ResourceList({ path, title, columns, orderable, newLabel, linkTo, version }: Props) {
 	const [rows, setRows] = useState<Row[] | null>(null);
 	const [message, setMessage] = useState('');
 	const base = linkTo ?? path;
@@ -29,7 +29,7 @@ export function ResourceList({ path, title, columns, orderable, newLabel, linkTo
 		return () => {
 			live = false;
 		};
-	}, [path]);
+	}, [path, version]);
 
 	const move = async (index: number, by: -1 | 1) => {
 		if (!rows) return;

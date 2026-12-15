@@ -36,7 +36,7 @@ type Props = {
 
 /** Native select styled like shadcn inputs; easier on phones than a custom listbox. */
 const selectClass =
-	'h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive';
+	'h-9 w-full rounded-md border border-input bg-page focus-visible:bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50 aria-invalid:border-destructive';
 
 const ErrorText = ({ id, error }: { id?: string; error?: string }) =>
 	error ? (
@@ -242,21 +242,22 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 			const sections = (value as Record<string, string>) ?? {};
 			const filled = caseStudySections.map(([key]) => key).filter((key) => sections[key]?.trim());
 			return (
-				<Group legend={field.label} error={error}>
-					<p className="-mt-1 text-xs text-muted-foreground">Empty sections are hidden on the site.</p>
-					<Accordion type="multiple" defaultValue={filled} className="rounded-md border px-3">
+				<TitledCard title={field.label} description="Empty sections are hidden on the site.">
+					<Accordion type="multiple" defaultValue={filled}>
 						{caseStudySections.map(([key, title]) => (
 							<AccordionItem key={key} value={key}>
-								<AccordionTrigger>
+								<AccordionTrigger className="px-1">
 									<span>
 										{title}
 										{!sections[key]?.trim() && <span className="ml-2 text-xs font-normal text-muted-foreground">(empty)</span>}
 									</span>
 								</AccordionTrigger>
-								<AccordionContent forceMount className="data-[state=closed]:hidden">
+								{/* h-auto lets the section grow while typing; px-1 leaves room for the focus ring. */}
+								<AccordionContent className="h-auto px-1 pb-4">
 									<MarkdownInput
 										label={title}
 										a11y={{ id: `field-section-${key}`, 'aria-label': title }}
+										className="min-h-32"
 										value={sections[key] ?? ''}
 										onChange={(v) => set({ [field.name]: { ...sections, [key]: v } })}
 									/>
@@ -264,7 +265,8 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 							</AccordionItem>
 						))}
 					</Accordion>
-				</Group>
+					<ErrorText error={error} />
+				</TitledCard>
 			);
 		}
 		case 'links':
@@ -276,7 +278,7 @@ export function Field({ field, values, set, error, lookups, addMedia = () => {},
 	}
 }
 
-function MarkdownInput({ label, a11y, value, onChange }: { label: string; a11y: { id: string; 'aria-label'?: string }; value: string; onChange: (v: string) => void }) {
+function MarkdownInput({ label, a11y, className = 'min-h-64', value, onChange }: { label: string; a11y: { id: string; 'aria-label'?: string }; className?: string; value: string; onChange: (v: string) => void }) {
 	const [tab, setTab] = useState('write');
 	const [preview, setPreview] = useState('');
 	const [error, setError] = useState('');
@@ -298,7 +300,7 @@ function MarkdownInput({ label, a11y, value, onChange }: { label: string; a11y: 
 			</TabsList>
 			{/* Kept mounted so its label always has a target. */}
 			<TabsContent value="write" forceMount className="data-[state=inactive]:hidden">
-				<Textarea {...a11y} className="min-h-64 font-mono text-sm" value={value} onChange={(e) => onChange(e.target.value)} />
+				<Textarea {...a11y} className={cn('font-mono text-sm', className)} value={value} onChange={(e) => onChange(e.target.value)} />
 			</TabsContent>
 			<TabsContent value="preview">
 				{/* The server renders Markdown with raw HTML disabled. */}
@@ -332,10 +334,10 @@ function LinksInput({ field, value, set, error }: { field: FieldDef; value: { la
 	);
 }
 
-/** Side cards: their own title, so the form shell does not wrap them again. */
-export const SELF_CARDS = new Set<FieldDef['kind']>(['publish', 'seo']);
+/** Fields that bring their own titled card, so the form shell does not wrap them again. */
+export const SELF_CARDS = new Set<FieldDef['kind']>(['publish', 'seo', 'sections']);
 
-function SideCard({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function TitledCard({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
 	return (
 		<Card>
 			<CardHeader>
@@ -350,7 +352,7 @@ function SideCard({ title, description, children }: { title: string; description
 function PublishInput({ values, set, error }: { values: Values; set: Props['set']; error?: string }) {
 	const state = publishState(values.status, values.publishedAt);
 	return (
-		<SideCard title="Publishing">
+		<TitledCard title="Publishing">
 			<fieldset className="grid gap-3" aria-describedby={error ? 'publish-error' : undefined}>
 				<legend className="sr-only">Status</legend>
 				<RadioGroup value={String(values.status ?? 'draft')} onValueChange={(status) => set({ status })} className="flex gap-4">
@@ -377,7 +379,7 @@ function PublishInput({ values, set, error }: { values: Values; set: Props['set'
 				</div>
 				<ErrorText id="publish-error" error={error} />
 			</fieldset>
-		</SideCard>
+		</TitledCard>
 	);
 }
 
@@ -386,7 +388,7 @@ function SeoInput({ values, set, error }: { values: Values; set: Props['set']; e
 	const description = String(values.seoDescription ?? '');
 	const count = (n: number, max: number) => <span className={cn('tabular-nums', n > max ? 'text-destructive' : 'text-muted-foreground')}>{n}/{max}</span>;
 	return (
-		<SideCard title="Search and sharing" description="Leave empty to use the title and summary.">
+		<TitledCard title="Search and sharing" description="Leave empty to use the title and summary.">
 			<div className="grid gap-2">
 				<Label htmlFor="field-seoTitle" className="flex justify-between">
 					SEO title {count(title.length, 70)}
@@ -400,6 +402,6 @@ function SeoInput({ values, set, error }: { values: Values; set: Props['set']; e
 				<Textarea id="field-seoDescription" rows={3} value={description} maxLength={160} onChange={(e) => set({ seoDescription: e.target.value })} />
 			</div>
 			<ErrorText error={error} />
-		</SideCard>
+		</TitledCard>
 	);
 }

@@ -1,5 +1,5 @@
 import { ArrowLeft, ExternalLink, TriangleAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmButton } from '@/components/ConfirmButton';
@@ -7,6 +7,8 @@ import { ErrorAlert, LoadingRows, PageHeader } from '@/components/common';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { FormDrawer } from './FormDrawer';
 import { api, ApiFailure } from '../api';
 import { publishState, slugify } from './convert';
 import { errorFor } from './errors';
@@ -24,12 +26,38 @@ type Props = {
 	backTo?: string;
 	publicPath?: (slug: string) => string;
 	deleteWarning?: string;
+	/** Shows the form in a drawer. `onChanged` runs after a save or delete. */
+	drawer?: { open: boolean; onClose: () => void; onChanged: () => void };
 };
 
 /** Fields shown in the narrow right column on wide screens. */
 const SIDE = new Set<FieldDef['kind']>(['publish', 'seo', 'media', 'category', 'checkbox']);
 
-export function ResourceForm({ path, title, fields, id, single, backTo, publicPath, deleteWarning }: Props) {
+/** Sits right under the form. On long forms it sticks to the bottom of the screen, and only then looks like a bar. */
+function ActionBar({ className, children }: { className?: string; children: ReactNode }) {
+	const end = useRef<HTMLDivElement>(null);
+	const [stuck, setStuck] = useState(false);
+	useEffect(() => {
+		const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting));
+		observer.observe(end.current!);
+		return () => observer.disconnect();
+	}, []);
+	return (
+		<>
+			<div
+				className={cn(
+					'sticky bottom-0 z-10 -mx-4 -mt-3 border-t border-transparent px-4 py-3 md:-mx-8 md:px-8',
+					stuck && 'border-border bg-background/95 backdrop-blur',
+				)}
+			>
+				<div className={cn('flex items-center gap-3', className)}>{children}</div>
+			</div>
+			<div ref={end} className="mt-0! h-px" aria-hidden="true" />
+		</>
+	);
+}
+
+export function ResourceForm({ path, title, fields, id, single, backTo, publicPath, deleteWarning, drawer }: Props) {
 	const navigate = useNavigate();
 	const isNew = !single && !id;
 	const [values, setValues] = useState<Values | null>(isNew ? blank(fields) : null);
@@ -63,6 +91,13 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 	}, [itemPath, isNew, single, fields]);
 
 	if (!values) {
+		if (drawer) {
+			return (
+				<FormDrawer title={title} open={drawer.open} onClose={drawer.onClose}>
+					<div className="p-4">{message ? <ErrorAlert message={message} /> : <LoadingRows rows={3} />}</div>
+				</FormDrawer>
+			);
+		}
 		return (
 			<div className="space-y-6">
 				<PageHeader title={title} />
@@ -93,7 +128,11 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 		setMessage('');
 		try {
 			const row = await api<Values>(isNew ? 'POST' : 'PUT', isNew ? path : itemPath, toApi(fields, values));
-			if (isNew) {
+			if (drawer) {
+				toast.success(isNew ? 'Created.' : 'Saved.');
+				drawer.onChanged();
+				drawer.onClose();
+			} else if (isNew) {
 				toast.success('Created.');
 				navigate(`${listPath}/${row.id}`, { replace: true });
 			} else {
@@ -114,7 +153,10 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 		try {
 			await api('DELETE', itemPath);
 			toast.success('Deleted.');
-			navigate(listPath);
+			if (drawer) {
+				drawer.onChanged();
+				drawer.onClose();
+			} else navigate(listPath);
 		} catch (e) {
 			setMessage((e as Error).message);
 		}
@@ -132,9 +174,48 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 			onSlugEdited={() => setSlugEdited(true)}
 		/>
 	);
-	const main = fields.filter((f) => !SIDE.has(f.kind));
+	const submitLabel = busy ? 'Saving…' : isNew ? 'Create' : 'Save';
+	const deleteButton = !isNew && !single && (
+		<div className="ml-auto">
+			<ConfirmButton
+				label="Delete"
+				title="Delete this item?"
+				description={['This cannot be undone.', deleteWarning].filter(Boolean).join(' ')}
+				onConfirm={remove}
+			/>
+		</div>
+	);
+
+	if (drawer) {
+		const before = saved ? fromApi(fields, saved) : blank(fields);
+		const dirty = JSON.stringify(values) !== JSON.stringify(before);
+		return (
+			<FormDrawer title={title} open={drawer.open} onClose={drawer.onClose} dirty={dirty} busy={busy}>
+				{(requestClose) => (
+					<form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
+						<div className="grid flex-1 content-start gap-6 overflow-y-auto p-4">
+							{message && <ErrorAlert message={message} />}
+							{fields.map(render)}
+						</div>
+						<div className="flex items-center gap-2 border-t p-4">
+							<Button type="submit" disabled={busy}>
+								{submitLabel}
+							</Button>
+							<Button type="button" variant="outline" disabled={busy} onClick={requestClose}>
+								Cancel
+							</Button>
+							{deleteButton}
+						</div>
+					</form>
+				)}
+			</FormDrawer>
+		);
+	}
+
+	const main = fields.filter((f) => !SIDE.has(f.kind) && !SELF_CARDS.has(f.kind));
+	const mainCards = fields.filter((f) => !SIDE.has(f.kind) && SELF_CARDS.has(f.kind));
 	const details = fields.filter((f) => SIDE.has(f.kind) && !SELF_CARDS.has(f.kind));
-	const selfCards = fields.filter((f) => SELF_CARDS.has(f.kind));
+	const selfCards = fields.filter((f) => SIDE.has(f.kind) && SELF_CARDS.has(f.kind));
 	const hasSide = details.length + selfCards.length > 0;
 
 	return (
@@ -165,9 +246,12 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 			/>
 			{message && <ErrorAlert message={message} />}
 			<div className={hasSide ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'max-w-3xl'}>
-				<Card>
-					<CardContent className="grid gap-6">{main.map(render)}</CardContent>
-				</Card>
+				<div className="grid min-w-0 gap-6">
+					<Card>
+						<CardContent className="grid gap-6">{main.map(render)}</CardContent>
+					</Card>
+					{mainCards.map(render)}
+				</div>
 				{hasSide && (
 					<div className="grid gap-6">
 						{selfCards.filter((f) => f.kind === 'publish').map(render)}
@@ -191,21 +275,12 @@ export function ResourceForm({ path, title, fields, id, single, backTo, publicPa
 					</AlertDescription>
 				</Alert>
 			)}
-			<div className="sticky bottom-0 -mx-4 flex items-center gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
+			<ActionBar className={hasSide ? undefined : 'max-w-3xl'}>
 				<Button type="submit" disabled={busy}>
-					{busy ? 'Saving…' : isNew ? 'Create' : 'Save'}
+					{submitLabel}
 				</Button>
-				{!isNew && !single && (
-					<div className="ml-auto">
-						<ConfirmButton
-							label="Delete"
-							title="Delete this item?"
-							description={['This cannot be undone.', deleteWarning].filter(Boolean).join(' ')}
-							onConfirm={remove}
-						/>
-					</div>
-				)}
-			</div>
+				{deleteButton}
+			</ActionBar>
 		</form>
 	);
 }

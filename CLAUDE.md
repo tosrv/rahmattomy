@@ -8,6 +8,25 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+On the `cloudflare-cms` branch:
+
+- On Windows, work inside WSL. Smart App Control blocks native tools this branch needs.
+- The admin panel runs separately: `npm run dev:cms`, at `http://localhost:5173/admin/`. It needs the Astro dev server running too, for the API.
+- The local database and images are separate from staging. `npm run db:reset` deletes the local content and imports `seed/` again.
+
+## Admin panel (`cms/`)
+
+React app for the owner only. The interface is in English and uses shadcn/ui components from `cms/src/components/ui`.
+
+- Each content type is configured in `cms/src/resources.ts`. Short forms open in a drawer over the list (`drawer: true`: Skills, Categories, Tags, Experience). Long forms (Projects, Case studies, Posts) have their own page.
+- Colors are tokens in `cms/src/styles.css`. The page and inputs use the light gray `page` color; the sidebar and cards are white.
+- To add a shadcn component, run `npx shadcn add <name>` from the repo root. Then change any `from "cn"` import to `from "@/lib/utils"`, and uninstall the `cn` package if the CLI added it.
+- Images are uploaded through the admin panel to R2 (binding `MEDIA`) and served from `/media/`. Do not add uploaded content to `public/`.
+
+## Copy
+
+Do not use em dashes in site copy. En dashes in date ranges are fine.
+
 ## Deployment
 
 The site is static and deploys to GitHub Pages via `.github/workflows/deploy.yml` on every push to `main`. There is no Docker or server setup on `main`. Keep `public/CNAME` (custom domain `rahmattomy.com`) and don't add a `base` to `astro.config.mjs`. Run `npm run build` to verify changes before pushing.

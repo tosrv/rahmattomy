@@ -12,6 +12,8 @@ export type Resource = {
 	publicPath?: (slug: string) => string;
 	/** Extra line in the delete confirmation. */
 	deleteWarning?: string;
+	/** Short forms open in a drawer over the list instead of on their own page. */
+	drawer?: boolean;
 };
 
 const s = (v: unknown) => String(v ?? '');
@@ -51,6 +53,7 @@ export const resources: Record<string, Resource> = {
 		path: '/experience',
 		title: 'Experience',
 		singular: 'experience',
+		drawer: true,
 		orderable: true,
 		columns: [
 			{ label: 'Position', value: (r) => s(r.position) },
@@ -72,6 +75,7 @@ export const resources: Record<string, Resource> = {
 		path: '/skills',
 		title: 'Skills',
 		singular: 'skill',
+		drawer: true,
 		orderable: true,
 		columns: [
 			{ label: 'Name', value: (r) => s(r.name) },
@@ -129,6 +133,7 @@ export const resources: Record<string, Resource> = {
 		path: '/categories',
 		title: 'Categories',
 		singular: 'category',
+		drawer: true,
 		columns: [
 			{ label: 'Name', value: (r) => s(r.name) },
 			{ label: 'Used for', value: (r) => (r.kind === 'post' ? 'Posts' : 'Projects') },
@@ -143,6 +148,7 @@ export const resources: Record<string, Resource> = {
 		path: '/tags',
 		title: 'Tags',
 		singular: 'tag',
+		drawer: true,
 		columns: [{ label: 'Name', value: (r) => s(r.name) }],
 		fields: [
 			{ kind: 'text', name: 'name', label: 'Name', required: true, max: 60 },

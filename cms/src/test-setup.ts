@@ -9,3 +9,10 @@ if (typeof window !== 'undefined') {
 	Element.prototype.hasPointerCapture ??= () => false;
 	Element.prototype.releasePointerCapture ??= function () {};
 }
+
+/* jsdom has no layout, so nothing is ever seen scrolling. */
+globalThis.IntersectionObserver ??= class {
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+} as unknown as typeof IntersectionObserver;

@@ -1,4 +1,4 @@
-import { Briefcase, FileText, FolderKanban, Image, LayoutDashboard, LogOut, BookOpen, ExternalLink, Shapes, Tags, User, Wrench } from 'lucide-react';
+import { Briefcase, ChevronsUpDown, FileText, FolderKanban, Image, LayoutDashboard, LogOut, BookOpen, ExternalLink, Shapes, Tags, User, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
@@ -9,6 +9,8 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import {
 	Sidebar,
@@ -24,6 +26,7 @@ import {
 	SidebarMenuItem,
 	SidebarProvider,
 	SidebarTrigger,
+	useSidebar,
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -46,12 +49,11 @@ const groups = [
 			{ to: '/media', label: 'Media', icon: Image },
 			{ to: '/categories', label: 'Categories', icon: Shapes },
 			{ to: '/tags', label: 'Tags', icon: Tags },
-			{ to: '/profile', label: 'Profile', icon: User },
 		],
 	},
 ];
 
-const allItems = [{ to: '/', label: 'Dashboard' }, ...groups.flatMap((g) => g.items)];
+const allItems = [{ to: '/', label: 'Dashboard' }, ...groups.flatMap((g) => g.items), { to: '/profile', label: 'Profile' }];
 
 function Crumbs() {
 	const { pathname } = useLocation();
@@ -88,6 +90,50 @@ function Crumbs() {
 	);
 }
 
+/** On phones the sidebar covers the page, so close it once a new page opens. */
+function CloseSidebarOnNavigate() {
+	const { pathname } = useLocation();
+	const { setOpenMobile } = useSidebar();
+	// setOpenMobile comes from useState, so it never changes.
+	useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
+	return null;
+}
+
+function AccountMenu({ email }: { email: string }) {
+	return (
+		<SidebarMenu>
+			<SidebarMenuItem>
+				<DropdownMenu>
+					<DropdownMenuTrigger asChild>
+						<SidebarMenuButton size="lg" aria-label={`Account menu: ${email}`}>
+							<span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium uppercase">
+								{email[0]}
+							</span>
+							<span className="truncate">{email}</span>
+							<ChevronsUpDown className="ml-auto text-muted-foreground" />
+						</SidebarMenuButton>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent side="top" align="start" className="w-(--radix-dropdown-menu-trigger-width)">
+						<DropdownMenuItem asChild>
+							<Link to="/profile">
+								<User />
+								Profile
+							</Link>
+						</DropdownMenuItem>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem asChild>
+							<a href="/cdn-cgi/access/logout">
+								<LogOut />
+								Sign out
+							</a>
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			</SidebarMenuItem>
+		</SidebarMenu>
+	);
+}
+
 export function Layout() {
 	const [email, setEmail] = useState('');
 	const { pathname } = useLocation();
@@ -102,6 +148,7 @@ export function Layout() {
 	return (
 		<TooltipProvider>
 			<SidebarProvider>
+				<CloseSidebarOnNavigate />
 				<a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-background focus:p-2">
 					Skip to content
 				</a>
@@ -112,7 +159,10 @@ export function Layout() {
 								<SidebarMenuButton size="lg" asChild>
 									<Link to="/">
 										<span className="flex size-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-foreground">RT</span>
-										<span className="font-semibold">Portfolio CMS</span>
+										<span className="grid leading-tight">
+											<span className="truncate font-semibold">Rahmat Tomy</span>
+											<span className="truncate text-xs text-muted-foreground">Admin panel</span>
+										</span>
 									</Link>
 								</SidebarMenuButton>
 							</SidebarMenuItem>
@@ -153,33 +203,19 @@ export function Layout() {
 							</SidebarGroup>
 						))}
 					</SidebarContent>
-					<SidebarFooter>
-						{email && <p className="truncate px-2 text-xs text-muted-foreground">{email}</p>}
-						<SidebarMenu>
-							<SidebarMenuItem>
-								<SidebarMenuButton asChild>
-									<a href="/" target="_blank" rel="noreferrer">
-										<ExternalLink />
-										<span>View site</span>
-									</a>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-							<SidebarMenuItem>
-								<SidebarMenuButton asChild>
-									<a href="/cdn-cgi/access/logout">
-										<LogOut />
-										<span>Sign out</span>
-									</a>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						</SidebarMenu>
-					</SidebarFooter>
+					<SidebarFooter><AccountMenu email={email || 'Account'} /></SidebarFooter>
 				</Sidebar>
-				<SidebarInset id="main">
-					<header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+				<SidebarInset id="main" className="bg-page">
+					<header className="flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
 						<SidebarTrigger className="-ml-1" />
 						<Separator orientation="vertical" className="mr-2 h-4! self-center!" />
 						<Crumbs />
+						<Button variant="outline" size="sm" className="ml-auto" asChild>
+							<a href="/" target="_blank" rel="noreferrer">
+								View site
+								<ExternalLink />
+							</a>
+						</Button>
 					</header>
 					<div className="flex-1 p-4 md:p-8">
 						<Outlet />

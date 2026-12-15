@@ -12,11 +12,12 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 - Dark mode toggle that follows the system preference and remembers the visitor's choice
 - Responsive navbar with an animated burger menu on mobile
 - Live local clock (WIB / UTC+7) in the hero
-- Content stored in Cloudflare D1
+- Content stored in Cloudflare D1 and edited in an admin panel at `/admin/`
+- Images uploaded to Cloudflare R2
 - SEO basics: meta/Open Graph tags, canonical URL, and an auto-generated sitemap
 - Self-hosted [Satoshi](https://www.fontshare.com/fonts/satoshi) font
 - Floating scroll-to-top button that appears after scrolling down
-- Static output, deployed automatically to GitHub Pages
+- Live site on GitHub Pages until the move to Cloudflare
 
 ## Project Structure
 
@@ -24,6 +25,7 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 /
 ├── .github/workflows/
 │   └── deploy.yml          # Build & deploy to GitHub Pages
+├── cms/                    # Admin panel (React, Vite, shadcn/ui)
 ├── public/
 │   ├── CNAME               # Custom domain for GitHub Pages
 │   ├── favicon.svg
@@ -43,7 +45,9 @@ Built with [Astro](https://astro.build) and [Tailwind CSS v4](https://tailwindcs
 │       └── global.css      # Tailwind, fonts, dark mode palette
 ├── migrations/             # D1 migrations
 ├── seed/                   # Content for the first import
+├── scripts/                # Build checks
 ├── astro.config.mjs
+├── wrangler.jsonc          # Cloudflare Worker, D1, and R2 settings
 └── package.json
 ```
 
@@ -71,7 +75,9 @@ The dev server runs at `http://localhost:4321`.
 
 ## Editing Content
 
-Projects, case studies, posts, experience, skills, and profile live in the D1 database. Until the CMS is ready (Phase 4), edit `seed/` and run `npm run db:reset` to change local content.
+Projects, case studies, posts, experience, skills, and profile live in the D1 database. Edit them in the admin panel: `/admin/` on staging, or `http://localhost:5173/admin/` locally (run `npm run dev` and `npm run dev:cms`). Local content is separate from staging.
+
+`seed/` is only the starting content. `npm run db:reset` deletes the local database and imports it again.
 
 Other copy stays in code:
 
@@ -79,6 +85,8 @@ Other copy stays in code:
 - **Hire page:** `src/data/hire.ts`
 
 ## Deployment
+
+This section describes the live site, which is still built from `main`. For this branch, see [Cloudflare version](#cloudflare-version-in-progress).
 
 The site is hosted on **GitHub Pages** at [rahmattomy.com](https://rahmattomy.com).
 
@@ -94,30 +102,30 @@ The custom domain is set by `public/CNAME`. Since the site is served from the do
 
 ## Cloudflare version (in progress)
 
-The `cloudflare-cms` branch runs the site, API, and CMS on one Cloudflare Worker. It deploys manually to staging and does not affect the live site.
+The `cloudflare-cms` branch runs the site, API, and admin panel on one Cloudflare Worker. It deploys manually to staging and does not affect the live site.
 
 On Windows, work inside WSL. Smart App Control blocks tools this branch needs. Requires **Node.js 22.23.4+**.
 
 | Command                  | Action                                                        |
 | :----------------------- | :------------------------------------------------------------ |
 | `npm run dev`            | Start the site and API at `http://localhost:4321`             |
-| `npm run dev:cms`        | Start the CMS at `http://localhost:5173/admin/` (also needs `npm run dev`) |
+| `npm run dev:cms`        | Start the admin panel at `http://localhost:5173/admin/` (also needs `npm run dev`) |
 | `npm test`               | Run tests                                                     |
 | `npm run check:site`     | Preview the build and check it for broken links               |
 | `npm run db:reset`       | Delete the local database and import the seed content again. Stop dev servers first |
 | `npm run db:migrate`     | Apply new migrations to the local database                    |
 | `npm run db:generate`    | Create a migration after changing `src/server/db/schema.ts`   |
 | `npm run check`          | Generate Cloudflare types and check TypeScript                |
-| `npm run build`          | Build the site and CMS to `dist/`                             |
+| `npm run build`          | Build the site and admin panel to `dist/`                             |
 | `npm run deploy:staging` | Test, build, and deploy to staging                            |
 
 **Read every generated migration first.** Never apply one that drops a table: rows that reference it are deleted too. Rewrite it by hand; `npm test` catches this.
 
 Before deploying a new migration, apply it to staging: `npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc`.
 
-### CMS sign-in
+### Admin sign-in
 
-The CMS at `/admin/` and the API under `/api/admin/` are for the owner only. Cloudflare Access signs you in, and the Worker checks the Access token again on every admin request. It needs:
+The admin panel at `/admin/` and the API under `/api/admin/` are for the owner only. Cloudflare Access signs you in, and the Worker checks the Access token again on every admin request. It needs:
 
 - `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.jsonc`. The AUD is the Application Audience tag in Zero Trust > Access > Applications.
 - The secret `ADMIN_EMAIL`, set with `npx wrangler secret put ADMIN_EMAIL`.
