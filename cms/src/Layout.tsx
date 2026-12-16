@@ -1,4 +1,4 @@
-import { Briefcase, ChevronsUpDown, FileText, FolderKanban, Image, LayoutDashboard, LogOut, BookOpen, ExternalLink, Shapes, Tags, User, Wrench } from 'lucide-react';
+import { Briefcase, ChevronsUpDown, FileText, FolderKanban, Image, LayoutDashboard, LogOut, BookOpen, Moon, Sun, ExternalLink, Shapes, Tags, User, Wrench } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import {
@@ -31,6 +31,7 @@ import {
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from './api';
+import { useTheme } from './useTheme';
 
 const groups = [
 	{
@@ -136,6 +137,7 @@ function AccountMenu({ email }: { email: string }) {
 
 export function Layout() {
 	const [email, setEmail] = useState('');
+	const { theme, toggle } = useTheme();
 	const { pathname } = useLocation();
 	useEffect(() => {
 		api<{ email: string }>('GET', '/me')
@@ -210,7 +212,10 @@ export function Layout() {
 						<SidebarTrigger className="-ml-1" />
 						<Separator orientation="vertical" className="mr-2 h-4! self-center!" />
 						<Crumbs />
-						<Button variant="outline" size="sm" className="ml-auto" asChild>
+						<Button variant="ghost" size="icon-sm" className="ml-auto" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+							{theme === 'dark' ? <Sun /> : <Moon />}
+						</Button>
+						<Button variant="outline" size="sm" asChild>
 							<a href="/" target="_blank" rel="noreferrer">
 								View site
 								<ExternalLink />
@@ -221,7 +226,7 @@ export function Layout() {
 						<Outlet />
 					</div>
 				</SidebarInset>
-				<Toaster position="bottom-right" />
+				<Toaster theme={theme} position="bottom-right" />
 			</SidebarProvider>
 		</TooltipProvider>
 	);

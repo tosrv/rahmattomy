@@ -19,7 +19,7 @@ On the `cloudflare-cms` branch:
 React app for the owner only. The interface is in English and uses shadcn/ui components from `cms/src/components/ui`.
 
 - Each content type is configured in `cms/src/resources.ts`. Short forms open in a drawer over the list (`drawer: true`: Skills, Categories, Tags, Experience). Long forms (Projects, Case studies, Posts) have their own page.
-- Colors are tokens in `cms/src/styles.css`. The page and inputs use the light gray `page` color; the sidebar and cards are white.
+- Colors are tokens in `cms/src/styles.css`. The page and inputs use the light gray `page` color; the sidebar and cards are white. Every color token also needs a value under `.dark`.
 - To add a shadcn component, run `npx shadcn add <name>` from the repo root. Then change any `from "cn"` import to `from "@/lib/utils"`, and uninstall the `cn` package if the CLI added it.
 - Images are uploaded through the admin panel to R2 (binding `MEDIA`) and served from `/media/`. Do not add uploaded content to `public/`.
 

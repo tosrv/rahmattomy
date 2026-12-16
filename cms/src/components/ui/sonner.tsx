@@ -7,8 +7,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      // The CMS is light only.
-      theme="light"
       className="toaster group"
       icons={{
         success: (

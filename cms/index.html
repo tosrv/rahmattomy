@@ -6,6 +6,15 @@
 		<meta name="robots" content="noindex" />
 		<link rel="icon" href="data:," />
 		<title>Admin panel | Rahmat Tomy</title>
+		<script>
+			// Same saved choice as the public site; runs before the first paint.
+			let theme;
+			try {
+				theme = localStorage.getItem('theme');
+			} catch {}
+			if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			document.documentElement.classList.toggle('dark', theme === 'dark');
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>

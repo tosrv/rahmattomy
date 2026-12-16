@@ -259,3 +259,14 @@ test('a drawer stays open when saving fails', async () => {
 	fireEvent.click(await screen.findByRole('button', { name: 'Create' }));
 	expect(await within(screen.getByRole('dialog')).findByText('Required')).toBeTruthy();
 });
+
+test('the theme button switches dark mode and remembers it', async () => {
+	handler = () => ({ status: 200, body: { data: [] } });
+	at('/tags');
+	fireEvent.click(await screen.findByRole('button', { name: 'Switch to dark mode' }));
+	expect(document.documentElement.classList.contains('dark')).toBe(true);
+	expect(localStorage.getItem('theme')).toBe('dark');
+	fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+	expect(document.documentElement.classList.contains('dark')).toBe(false);
+	expect(localStorage.getItem('theme')).toBe('light');
+});
